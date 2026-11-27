@@ -277,7 +277,7 @@ html.pdf .slide { position: relative; visibility: visible; opacity: 1 !important
 <!-- 1 · Portada -->
 <section class="slide" data-build="cover" data-kicker="Vulnerabilidades Hardware · Grupo H">
   <svg class="full" viewBox="0 0 1920 1080"></svg>
-  <h1 class="t" style="top:300px;width:1100px;font-size:104px" data-step="0">¿Se puede <em>clonar</em> un chip sin tocarlo?</h1>
+  <h1 class="t" style="top:300px;width:1100px;font-size:104px" data-step="0">¿Se puede <em>clonar</em> un chip sin abrirlo?</h1>
   <p class="lead" style="top:580px;width:1000px" data-step="0">PUF Modeling Attacks on Simulated and Silicon Data<br><span class="mono" style="font-size:24px">Rührmair et al. · IEEE TIFS · 2013</span></p>
   <p class="mono" style="left:96px;top:780px;margin:0;font-size:28px" data-step="0">Javi · Alejandro · Jaime · Ángel</p>
 </section>
@@ -288,8 +288,8 @@ html.pdf .slide { position: relative; visibility: visible; opacity: 1 !important
   <p class="lead">Le enviamos un reto de 64 bits. Su respuesta es un solo bit.</p>
   <div class="bits" style="left:96px;top:330px"></div>
   <div class="say" style="left:96px;top:520px" data-step="0">Mano arriba: ¿responde <span class="hot">0</span> o <span class="cold">1</span>?</div>
-  <div class="card" style="left:96px;top:640px;width:760px" data-step="1"><div class="k">RESPUESTA DEL CHIP</div><div class="big cold">1</div><p style="margin-top:10px">La mitad habéis acertado… por pura suerte.</p></div>
-  <div class="card hl" style="left:900px;top:640px;width:924px" data-step="2"><div class="k">NUESTRO MODELO, SIN ABRIR EL CHIP</div><div class="big ok"><span data-to="99.7" data-d="1" data-from="50">50,0</span> %</div><p style="margin-top:10px">de retos nuevos acertados. Hoy os contamos <b>cómo</b>.</p></div>
+  <div class="card" style="left:96px;top:640px;width:760px" data-step="1"><div class="k">RESPUESTA DEL CHIP</div><div class="big cold">1</div><p style="margin-top:10px">Aquí solo se acierta por suerte: un 50&nbsp;%.</p></div>
+  <div class="card hl" style="left:900px;top:640px;width:924px" data-step="2"><div class="k">NUESTRO MODELO, SIN ABRIR EL CHIP</div><div class="big ok"><span data-to="99.6" data-d="1" data-from="50">50,0</span>&nbsp;%</div><p style="margin-top:10px">de retos nuevos acertados. Hoy os contamos <b>cómo</b>.</p></div>
 </section>
 
 <!-- 3 · Mapa conceptual -->
@@ -380,9 +380,9 @@ html.pdf .slide { position: relative; visibility: visible; opacity: 1 !important
   <h2 class="t">Una Arbiter de 64 etapas cae en <em>0,13 s</em></h2>
   <p class="lead">CRP que necesita el ataque para acertar en retos nuevos (simulación sin ruido)</p>
   <div class="mono muted" style="left:96px;top:330px;font-size:24px">acierto →</div>
-  <div class="mono" style="left:420px;top:330px;font-size:28px">95 %</div>
-  <div class="mono" style="left:850px;top:330px;font-size:28px">99 %</div>
-  <div class="mono" style="left:1280px;top:330px;font-size:28px">99,9 %</div>
+  <div class="mono" style="left:420px;top:330px;font-size:28px">95&nbsp;%</div>
+  <div class="mono" style="left:850px;top:330px;font-size:28px">99&nbsp;%</div>
+  <div class="mono" style="left:1280px;top:330px;font-size:28px">99,9&nbsp;%</div>
   <div class="mono" style="left:96px;top:430px;font-size:30px" data-step="0">64 etapas</div>
   <div class="tile" style="left:420px;top:390px" data-step="0"><div class="v"><span data-to="640">0</span></div><div class="s">CRP · 0,01 s</div></div>
   <div class="tile hl" style="left:850px;top:390px" data-step="0"><div class="v hot"><span data-to="2555">0</span></div><div class="s">CRP · 0,13 s</div></div>
@@ -391,7 +391,7 @@ html.pdf .slide { position: relative; visibility: visible; opacity: 1 !important
   <div class="tile" style="left:420px;top:580px" data-step="1"><div class="v"><span data-to="1350">0</span></div><div class="s">CRP · 0,06 s</div></div>
   <div class="tile" style="left:850px;top:580px" data-step="1"><div class="v"><span data-to="5570">0</span></div><div class="s">CRP · 0,51 s</div></div>
   <div class="tile" style="left:1280px;top:580px" data-step="1"><div class="v"><span data-to="39200">0</span></div><div class="s">CRP · 2,10 s</div></div>
-  <div class="say" style="left:96px;top:790px;width:1700px" data-step="2">Doble de etapas ≈ doble de CRP: <span class="hot">crece lineal, no exponencial</span><small>Y un chip real ya cambia ~4,6 % de sus respuestas con 45 °C de diferencia.</small></div>
+  <div class="say" style="left:96px;top:790px;width:1700px" data-step="2">Doble de etapas ≈ doble de CRP: <span class="hot">crece lineal, no exponencial</span><small>Y un chip real ya cambia ~4,6&nbsp;% de sus respuestas con 45 °C de diferencia.</small></div>
   <div class="src">[1, Tabla I; §III-A, nota 4]</div>
 </section>
 
@@ -400,7 +400,7 @@ html.pdf .slide { position: relative; visibility: visible; opacity: 1 !important
   <h2 class="t">XOR Arbiter: <em>varias carreras</em>, un solo bit</h2>
   <p class="lead">El mismo reto entra en k carreras; sus bits se combinan con XOR.</p>
   <svg class="full" viewBox="0 0 1920 1080"></svg>
-  <div class="say" style="left:96px;top:850px;width:1700px" data-step="3">El atacante solo ve el bit final → <span class="cold">ya no hay una frontera recta</span><small>Se ataca igual, enseñando al modelo las k carreras a la vez… y reiniciando cuando se atasca.</small></div>
+  <div class="say" style="left:96px;top:850px;width:1700px" data-step="3">El atacante solo ve el bit final → <span class="cold">ya no hay una frontera recta</span></div>
   <div class="src" style="left:1560px">[1, §IV]</div>
 </section>
 
@@ -411,14 +411,14 @@ html.pdf .slide { position: relative; visibility: visible; opacity: 1 !important
   <p class="lead" style="top:300px" data-step="0">Con los bits como ±1, un XOR es un producto: 1⊕0⊕1 = 0 ↔ (−1)·(+1)·(−1) = +1</p>
   <svg class="full" viewBox="0 0 1920 1080"></svg>
   <div class="card" style="left:1340px;top:430px;width:484px" data-step="2"><h3>Más XOR, más valles</h3><p>Cada carrera añadida <b>multiplica los reinicios</b>: por eso el tiempo se dispara</p></div>
-  <div class="say" style="left:96px;top:880px;width:1700px;font-size:32px" data-step="3">64 etapas · 4 XOR · 12.000 CRP: la XOR necesita <span class="cold">~5 intentos</span>; la Lightweight, <span class="cold">~100</span></div>
+  <div class="say" style="left:96px;top:880px;width:1700px;font-size:32px" data-step="3">64 etapas · 4 XOR · 12.000 CRP: <span class="cold">~5 intentos</span> hasta acertar<small>En la demo lo veremos con una 2-XOR: el ataque lineal falla y el de productos cruzados la rompe.</small></div>
   <div class="src" style="left:1560px">[1, §IV–V]</div>
 </section>
 
 <!-- 11 · Tabla XOR -->
 <section class="slide" data-sec="02" data-build="xortable">
   <h2 class="t">Más XOR: los CRP crecen poco, <em>el tiempo se dispara</em></h2>
-  <p class="lead">Tiempo de entrenamiento para acertar el 99 % (escala logarítmica)</p>
+  <p class="lead">Tiempo de entrenamiento para acertar el 99&nbsp;% (escala logarítmica)</p>
   <svg class="full" viewBox="0 0 1920 1080"></svg>
   <div class="say" style="left:96px;top:880px;width:1700px;font-size:34px" data-step="2">Pero cada XOR también suma ruido: <span class="cold">no se pueden añadir sin límite</span></div>
   <div class="src" style="left:1500px">[1, §IV, Tabla II]</div>
@@ -428,8 +428,7 @@ html.pdf .slide { position: relative; visibility: visible; opacity: 1 !important
 <section class="slide" data-sec="02" data-build="lwff">
   <h2 class="t">Mezclar el reto o decidir <em>a mitad de carrera</em></h2>
   <svg class="full" viewBox="0 0 1920 1080"></svg>
-  <div class="card" style="left:96px;top:660px;width:840px" data-step="0"><div class="k">LIGHTWEIGHT SECURE</div><p>128 etapas · 5 XOR: <b>1.000.000 CRP</b> y <b class="cold">267 días</b>. La más dura del artículo… y también cae.</p></div>
-  <div class="card" style="left:984px;top:660px;width:840px" data-step="1"><div class="k">FEED-FORWARD</div><p>La regresión logística deja de servir → <b>estrategias evolutivas</b>. 97,7–99,5 % de acierto; el chip real solo se repite el <b class="cold">90 %</b>.</p></div>
+  <div class="card" style="left:96px;top:660px;width:840px" data-step="0"><div class="k">LIGHTWEIGHT SECURE</div><p>128 etapas · 5 XOR: <b>1.000.000 CRP</b> y <b class="cold">267 días</b>. La más dura del artículo (~100 intentos)… y también cae.</p></div>
   <div class="src">[1, §V–VI, Tablas III–IV]</div>
 </section>
 
@@ -440,25 +439,17 @@ html.pdf .slide { position: relative; visibility: visible; opacity: 1 !important
   <div class="card" style="left:1260px;top:250px;width:564px" data-step="0"><div class="k">1 · GENERAR</div><p>Chips falsos con <b>retrasos al azar</b></p></div>
   <div class="card" style="left:1260px;top:395px;width:564px" data-step="1"><div class="k">2 · PROBAR</div><p>¿Cuántos CRP capturados <b>aciertan</b>?</p></div>
   <div class="card" style="left:1260px;top:540px;width:564px" data-step="2"><div class="k">3 · SELECCIONAR Y COPIAR</div><p>Los mejores se copian <b>con pequeños cambios</b></p></div>
-  <div class="card hl" style="left:1260px;top:710px;width:564px;border-color:var(--cold);box-shadow:0 0 0 1px var(--cold) inset" data-step="3"><div class="k">RESULTADO · 64 ETAPAS</div><p><b>97,7–99,5 %</b> con 50.000 CRP (6–10 bucles, mejor de 40 intentos)</p></div>
-  <div class="src">[1, §VI, Tabla IV]</div>
+  <div class="card hl" style="left:1260px;top:710px;width:564px;border-color:var(--cold);box-shadow:0 0 0 1px var(--cold) inset" data-step="3"><div class="k">RESULTADO · 64 ETAPAS</div><p><b>97,7–99,5&nbsp;%</b> con 50.000 CRP. El chip real solo se repite el <b>90&nbsp;%</b></p></div>
+  <div class="src">[1, §VI, Tabla IV] · (6,36)-ES, también en nuestra demo</div>
 </section>
 
 <!-- 13 · RO y resumen -->
 <section class="slide" data-sec="02" data-build="ro">
   <h2 class="t">Ring Oscillator y resumen: <em>todas caen</em></h2>
   <svg class="full" viewBox="0 0 1920 1080"></svg>
-  <div class="card" style="left:96px;top:720px;width:780px" data-step="1"><p>La respuesta solo depende del <b>orden de velocidades</b>. Basta ordenarlos: con 1.024 osciladores, <b class="cold">83.941 CRP</b> para el 99 %.</p></div>
+  <div class="card" style="left:96px;top:720px;width:780px" data-step="1"><p>La respuesta solo depende del <b>orden de velocidades</b>. Basta ordenarlos: con 1.024 osciladores, <b class="cold">83.941 CRP</b> para el 99&nbsp;%.</p></div>
   <div class="mono muted" style="left:1000px;top:250px;font-size:22px" data-step="2">CUÁNTO CUESTA ROMPERLA</div>
   <div class="src">[1, §VII, Tablas I–V]</div>
-</section>
-
-<!-- 14 · Después de 2013 -->
-<section class="slide" data-sec="02" data-build="after">
-  <h2 class="t">Después de 2013: <em>la carrera sigue</em></h2>
-  <p class="lead"><span class="hot">●</span> ataques &nbsp;&nbsp; <span class="ok">●</span> diseños defensivos</p>
-  <svg class="full" viewBox="0 0 1920 1080"></svg>
-  <div class="say" style="left:96px;top:860px;width:1700px;font-size:34px" data-step="3">Cambiar la estructura no garantiza que desaparezca <span class="cold">lo que se puede aprender</span></div>
 </section>
 
 <!-- 15 · La demo -->
@@ -466,7 +457,7 @@ html.pdf .slide { position: relative; visibility: visible; opacity: 1 !important
   <h2 class="t">La demo: <em>nuestro propio ataque</em></h2>
   <div class="code" style="left:96px;top:250px;width:1000px"></div>
   <svg class="full" viewBox="0 0 1920 1080"></svg>
-  <div class="card hl" style="left:1180px;top:640px;width:644px;border-color:var(--vio);box-shadow:0 0 0 1px var(--vio) inset" data-step="2"><div class="k">ACIERTO EN RETOS NUEVOS</div><div class="big vio"><span data-to="99.7" data-d="1" data-from="50">50,0</span> %</div><p style="margin-top:8px">21.000 CRP de entrenamiento · media de 10 chips</p></div>
+  <div class="card hl" style="left:1180px;top:640px;width:644px;border-color:var(--vio);box-shadow:0 0 0 1px var(--vio) inset" data-step="2"><div class="k">ACIERTO EN RETOS NUEVOS</div><div class="big vio"><span data-to="99.6" data-d="1" data-from="50">50,0</span>&nbsp;%</div><p style="margin-top:8px">21.000 CRP de entrenamiento · media de 5 chips</p></div>
   <div class="src">Demo del grupo · Python + scikit-learn</div>
 </section>
 
@@ -477,7 +468,7 @@ html.pdf .slide { position: relative; visibility: visible; opacity: 1 !important
     <div class="lab">CRP PARA ENTRENAR</div>
     <div class="row" data-k="n"><button class="btn" data-v="100">100</button><button class="btn" data-v="1000">1.000</button><button class="btn" data-v="5000">5.000</button><button class="btn on" data-v="21000">21.000</button></div>
     <div class="lab">RUIDO EN LAS RESPUESTAS</div>
-    <div class="row" data-k="noise"><button class="btn on" data-v="0">0 %</button><button class="btn" data-v="0.1">10 %</button><button class="btn" data-v="0.2">20 %</button></div>
+    <div class="row" data-k="noise"><button class="btn on" data-v="0">0&nbsp;%</button><button class="btn" data-v="0.1">10&nbsp;%</button><button class="btn" data-v="0.2">20&nbsp;%</button></div>
     <div class="row" style="margin-top:24px"><button class="btn go" data-act="run">Atacar ▶</button><button class="btn" data-act="chip">Nuevo chip</button></div>
     <div class="mono muted chipid" style="font-size:20px;margin-top:8px"></div>
   </div>
@@ -497,23 +488,23 @@ html.pdf .slide { position: relative; visibility: visible; opacity: 1 !important
 
 <!-- 16b · Ruido: votación -->
 <section class="slide" data-sec="03" data-build="quiz">
-  <h2 class="t">Votad: ¿cuánto acierta <em>con 20 % de ruido</em>?</h2>
+  <h2 class="t">Votad: ¿cuánto acierta <em>con 20&nbsp;% de ruido</em>?</h2>
   <p class="lead">21.000 CRP de entrenamiento, 1 de cada 5 respuestas invertida. Se prueba con retos limpios.</p>
-  <div class="card qopt" style="left:96px;top:380px;width:400px" data-step="0"><div class="big muted">A</div><div class="say">≈ 60 %</div></div>
-  <div class="card qopt" style="left:532px;top:380px;width:400px" data-step="0"><div class="big muted">B</div><div class="say">≈ 80 %</div></div>
-  <div class="card qopt" style="left:968px;top:380px;width:400px" data-step="0"><div class="big muted">C</div><div class="say">≈ 90 %</div></div>
-  <div class="card qopt" style="left:1404px;top:380px;width:400px" data-step="0"><div class="big muted">D</div><div class="say">≈ 97 %</div></div>
-  <div class="card hl" style="left:96px;top:690px;width:1000px;border-color:var(--vio);box-shadow:0 0 0 1px var(--vio) inset" data-step="1"><div class="k">RESULTADO · MEDIA DE 10 CHIPS</div><div class="big vio"><span data-to="96.81" data-d="1" data-from="50">50,0</span> %</div></div>
+  <div class="card qopt" style="left:96px;top:380px;width:400px" data-step="0"><div class="big muted">A</div><div class="say">≈ 60&nbsp;%</div></div>
+  <div class="card qopt" style="left:532px;top:380px;width:400px" data-step="0"><div class="big muted">B</div><div class="say">≈ 80&nbsp;%</div></div>
+  <div class="card qopt" style="left:968px;top:380px;width:400px" data-step="0"><div class="big muted">C</div><div class="say">≈ 90&nbsp;%</div></div>
+  <div class="card qopt" style="left:1404px;top:380px;width:400px" data-step="0"><div class="big muted">D</div><div class="say">≈ 97&nbsp;%</div></div>
+  <div class="card hl" style="left:96px;top:690px;width:1000px;border-color:var(--vio);box-shadow:0 0 0 1px var(--vio) inset" data-step="1"><div class="k">RESULTADO · MEDIA DE 5 SORTEOS DE RUIDO</div><div class="big vio"><span data-to="96.96" data-d="1" data-from="50">50,0</span>&nbsp;%</div></div>
   <div class="say" style="left:1140px;top:720px;width:684px;font-size:30px" data-step="1">Volvemos a la demo y lo comprobamos <span class="vio">en directo</span> ↩</div>
   <div class="src">Demo del grupo · Arbiter 64</div>
 </section>
 
 <!-- 17 · Curva -->
 <section class="slide" data-sec="03" data-build="curve">
-  <h2 class="t">Con <em>2.555 CRP</em> ya pasamos del 98 %</h2>
-  <p class="lead">Acierto en 10.000 retos nuevos según los CRP de entrenamiento · media de 10 chips</p>
+  <h2 class="t">Con <em>2.555 CRP</em> ya pasamos del 98&nbsp;%</h2>
+  <p class="lead">Acierto en 5.000 retos nuevos según los CRP de entrenamiento · media de 5 chips</p>
   <svg class="full" viewBox="0 0 1920 1080"></svg>
-  <div class="card" style="left:1340px;top:330px;width:484px" data-step="2"><div class="k">ARTÍCULO VS DEMO · 2.555 CRP</div><p>Artículo: <b>99 %</b><br>Nuestra demo: <b class="vio">98,4 %</b></p><p style="margin-top:12px;font-size:22px">Mismo orden de magnitud, distinto entrenamiento</p></div>
+  <div class="card" style="left:1340px;top:330px;width:484px" data-step="2"><div class="k">ARTÍCULO VS DEMO · 2.555 CRP</div><p>Artículo: <b>99&nbsp;%</b><br>Nuestra demo: <b class="vio">98,3&nbsp;%</b></p><p style="margin-top:12px;font-size:22px">Mismo orden de magnitud, distinto entrenamiento</p></div>
   <div class="src">Demo del grupo · [1, Tabla I]</div>
 </section>
 
@@ -525,9 +516,9 @@ html.pdf .slide { position: relative; visibility: visible; opacity: 1 !important
     <div data-step="0"><span>Datos</span><span>Simulación + 10 FPGA + 10 ASIC</span><span class="vio">Solo simulación</span></div>
     <div data-step="1"><span>Ruido</span><span>Artificial y físico (chips reales)</span><span class="vio">Solo artificial: invertir respuestas</span></div>
     <div data-step="2"><span>Variantes</span><span>Arbiter, XOR, LW, FF, RO</span><span class="vio">Arbiter de varias etapas y XOR Arbiter</span></div>
-    <div data-step="3"><span>Ataque</span><span>Regresión logística (RProp) y estrategias evolutivas</span><span class="vio">Regresión logística: scikit-learn y, en directo, JavaScript</span></div>
+    <div data-step="3"><span>Ataque</span><span>Regresión logística (RProp) y estrategias evolutivas</span><span class="vio">Regresión logística, productos cruzados (2-XOR) y estrategias evolutivas · en directo, JavaScript</span></div>
   </div>
-  <div class="say" style="left:96px;top:790px;width:1700px;font-size:34px" data-step="4">Confirma el <span class="vio">orden de magnitud</span> (2.555 CRP → 98,4 % frente a 99 %), no las condiciones físicas</div>
+  <div class="say" style="left:96px;top:790px;width:1700px;font-size:34px" data-step="4">Confirma el <span class="vio">orden de magnitud</span> (2.555 CRP → 98,3&nbsp;% frente a 99&nbsp;%) y que la 2-XOR cae con el ataque adecuado (~50&nbsp;% → ~90&nbsp;%), no las condiciones físicas</div>
   <div class="src">Demo del grupo · [1, Tabla I]</div>
 </section>
 
@@ -536,17 +527,16 @@ html.pdf .slide { position: relative; visibility: visible; opacity: 1 !important
   <h2 class="t">En chips reales <em>también funciona</em></h2>
   <p class="lead">10 FPGA + 10 ASIC · 200.000 CRP por chip · cada reto leído 5 veces (gana la mayoría)</p>
   <svg class="full" viewBox="0 0 1920 1080"></svg>
-  <div class="say" style="left:96px;top:830px;width:1700px;font-size:32px" data-step="3">FPGA y ASIC: todas > 99 % (simulación: objetivo 99 %). Bajar del 1 % de error cuesta cada vez más<small>La 6-XOR real no se aprendió: estiman ~700.000 CRP, pero no lo probaron.</small></div>
+  <div class="say" style="left:96px;top:830px;width:1700px;font-size:32px" data-step="3">FPGA y ASIC: todas > 99&nbsp;% (simulación: objetivo 99&nbsp;%). Bajar del 1&nbsp;% de error cuesta cada vez más<small>La 6-XOR real no se aprendió: estiman ~700.000 CRP, pero no lo probaron.</small></div>
   <div class="src" style="left:1500px">[1, §IX, Tablas IX–X]</div>
 </section>
 
 <!-- 19 · Ruido -->
 <section class="slide" data-sec="04" data-build="noise">
   <h2 class="t">El ruido <em>no protege</em> tanto como parece</h2>
-  <p class="lead">Respuestas de entrenamiento invertidas al azar · acierto en retos limpios</p>
+  <p class="lead">Respuestas invertidas al azar · acierto en retos limpios · demo: Arbiter; artículo: 4-XOR</p>
   <svg class="full" viewBox="0 0 1920 1080"></svg>
-  <div class="card" style="left:1250px;top:330px;width:574px" data-step="3"><h3>Como reconocer una letra</h3><p>…aunque algunas palabras estén mal copiadas: si la mayoría están bien, <b>se aprende igual</b>.</p></div>
-  <div class="card hl" style="left:1250px;top:600px;width:574px;border-color:var(--ok);box-shadow:0 0 0 1px var(--ok) inset" data-step="4"><h3>Y además, el ruido informa</h3><p>Repetir un reto muestra qué carreras van igualadas → <b>Becker, 2015</b></p></div>
+  <div class="card" style="left:1250px;top:330px;width:574px" data-step="3"><h3>Como entender la letra de alguien</h3><p>…aunque algunas palabras estén mal copiadas: si la mayoría están bien, <b>se aprende igual</b>.</p></div>
   <div class="src">[1, Tabla VI] · demo del grupo · [3]</div>
 </section>
 
@@ -560,11 +550,19 @@ html.pdf .slide { position: relative; visibility: visible; opacity: 1 !important
   <div class="src">[3]</div>
 </section>
 
+<!-- 14 · Después de 2013 -->
+<section class="slide" data-sec="04" data-build="after">
+  <h2 class="t">Después de 2013: <em>la carrera sigue</em></h2>
+  <p class="lead"><span class="hot">●</span> ataques &nbsp;&nbsp; <span class="ok">●</span> diseños defensivos</p>
+  <svg class="full" viewBox="0 0 1920 1080"></svg>
+  <div class="say" style="left:96px;top:860px;width:1700px;font-size:34px" data-step="3">Cambiar la estructura no garantiza que desaparezca <span class="cold">lo que se puede aprender</span></div>
+</section>
+
 <!-- 20 · Fiabilidad -->
 <section class="slide" data-sec="04" data-build="reliab">
-  <h2 class="t">El clon es <em>más fiel</em> que el propio chip</h2>
+  <h2 class="t">El clon acierta <em>más</em> de lo que el chip se repite</h2>
   <svg class="full" viewBox="0 0 1920 1080"></svg>
-  <div class="mono" style="left:150px;top:290px;font-size:26px" data-step="0">Chip real con ±5 % de voltaje</div>
+  <div class="mono" style="left:150px;top:290px;font-size:26px" data-step="0">Chip real con ±5&nbsp;% de voltaje</div>
   <div class="mono" style="left:1010px;top:290px;font-size:26px" data-step="1">Modelo frente a la referencia</div>
   <div class="say" style="left:96px;top:880px;width:1700px;font-size:30px" data-step="2"><span class="ok">Ojo:</span> son medidas distintas. Estabilidad del chip ≠ precisión del ataque.</div>
   <div class="src" style="left:1560px">[1, §IX, p. 1887]</div>
@@ -586,7 +584,7 @@ html.pdf .slide { position: relative; visibility: visible; opacity: 1 !important
   <div class="card" style="left:96px;top:270px;width:840px;height:250px" data-step="0"><div class="k">OCULTAR</div><h3>Controlled PUF</h3><p>Corregir errores y aplicar un hash antes de que salga la respuesta [11]</p></div>
   <div class="card" style="left:984px;top:270px;width:840px;height:250px" data-step="1"><div class="k">NO EXPONER</div><h3>PUF débil + extractor difuso</h3><p>SRAM PUF para una clave interna, sin interfaz de CRP (NXP LPC54S0xx) [12], [13]</p></div>
   <div class="card" style="left:96px;top:560px;width:840px;height:250px" data-step="2"><div class="k">LIMITAR</div><h3>Lockdown</h3><p>El protocolo restringe cuántos CRP nuevos se pueden obtener [10]</p></div>
-  <div class="card" style="left:984px;top:560px;width:840px;height:250px" data-step="3"><div class="k">DIMENSIONAR</div><h3>Más etapas, no más XOR</h3><p>8 XOR × 512 etapas quedaban fuera de alcance… <b>en 2013</b> [1, §X-B]</p></div>
+  <div class="card" style="left:984px;top:560px;width:840px;height:250px" data-step="3"><div class="k">DIMENSIONAR</div><h3>Alargar cada carrera</h3><p>8 XOR × 512 etapas quedaban fuera de alcance… <b>en 2013</b> [1, §X-B]</p></div>
 </section>
 
 <!-- 23 · Vigente hoy -->
@@ -602,7 +600,7 @@ html.pdf .slide { position: relative; visibility: visible; opacity: 1 !important
   <h2 class="t">Volvamos al <em>mapa</em></h2>
   <svg class="full" viewBox="0 0 1920 1080"></svg>
   <div class="mapnodes" style="left:0;top:0"></div>
-  <div class="say" style="left:96px;top:735px;width:640px;font-size:32px" data-step="1">Si la respuesta <span class="ok">se puede aprender</span>, la PUF <span class="ok">se puede clonar</span></div>
+  <div class="say" style="left:96px;top:735px;width:640px;font-size:32px" data-step="1">¿Clonar sin abrirlo? <span class="ok">Sí</span>: si la respuesta se puede aprender, la PUF <span class="ok">se puede clonar</span></div>
   <div class="say" style="left:96px;top:880px;width:640px;font-size:28px" data-step="2"><span class="hot">Defensa:</span> que no salga lo que se puede aprender</div>
 </section>
 
@@ -742,13 +740,13 @@ const MAP = [
   ['puf', 250, 400, 'PUF', 'huella del chip', '01'], ['crp', 600, 400, 'CRP', 'reto → respuesta', '01'],
   ['arb', 950, 400, 'Arbiter PUF', 'carrera de señales', '01'], ['lin', 1300, 400, 'Modelo lineal', 'Δ = wᵀΦ(C)', '01'],
   ['lr', 1650, 400, 'Regresión logística', 'el ataque', '01'], ['var', 950, 610, 'Variantes', 'XOR · LW · FF · RO', '02'],
-  ['post', 600, 610, 'Ataques nuevos', '2015 – 2025', '02'], ['demo', 1650, 610, 'Nuestra demo', 'Python + en directo', '03'],
+  ['post', 600, 610, 'Ataques nuevos', '2015 – 2025', '04'], ['demo', 1650, 610, 'Nuestra demo', 'Python + en directo', '03'],
   ['real', 1650, 820, 'Silicio y ruido', 'FPGA · ASIC', '04'], ['def', 950, 820, 'Defensas', 'ocultar · limitar', '04'],
   ['conc', 1300, 820, 'Conclusiones', 'qué sigue vigente', '04'],
 ].map(([id, x, y, b, s, sec]) => ({ id, x, y, b, s, sec }));
 const EDGES = [['puf', 'crp'], ['crp', 'arb'], ['arb', 'lin'], ['lin', 'lr'], ['arb', 'var'], ['var', 'post'], ['lr', 'demo'], ['demo', 'real'], ['var', 'def'], ['def', 'conc'], ['real', 'conc']];
 const PATH = ['puf', 'crp', 'arb', 'lin', 'lr', 'demo', 'real', 'conc'];
-const LEGEND = [['01', 'Fundamentos', 'Javi', 8], ['02', 'Variantes', 'Alejandro', 7], ['03', 'Demo', 'Jaime', 7], ['04', 'Resultados y límites', 'Ángel', 8]];
+const LEGEND = [['01', 'Fundamentos', 'Javi', 8], ['02', 'Variantes', 'Alejandro', 6], ['03', 'Demo', 'Jaime', 8], ['04', 'Resultados y límites', 'Ángel', 8]];
 B.map = (S, svg, idx) => {
   const closing = S.dataset.mode === 'closing', wrap = S.querySelector('.mapnodes');
   const mk = `ah${idx}`;
@@ -1151,16 +1149,16 @@ B.after = (S, svg) => {
   const X = (y) => 160 + (y - 2010) / 15 * 1600, AX = 520;
   const axis = drawable(el('path', { d: `M120,${AX} L1800,${AX}`, stroke: 'var(--box-stroke)', 'stroke-width': 4, fill: 'none' }, svg));
   const ev = [
-    [2010, 'b1', 'Modelado de PUF', 'Rührmair et al. [2]', 'hot', 0], [2013, 'a1', 'Este artículo', 'silicio + 6 familias [1]', 'hot', 0],
+    [2010, 'b1', 'Modelado de PUF', 'Rührmair et al. [2]', 'hot', 0], [2013, 'a1', 'Este artículo', 'silicio + 5 familias [1]', 'hot', 0],
     [2015, 'b2', 'Fiabilidad + CMA-ES', 'Becker [3]', 'hot', 1], [2016, 'a2', 'Lockdown', 'limitar CRP [10]', 'ok', 1],
     [2016, 'b1', 'Bistable Ring cae', 'Ganji et al. [9]', 'hot', 1], [2019, 'a1', 'Interpose PUF', 'Nguyen et al. [5]', 'ok', 2],
-    [2019, 'b2', 'Lightweight rota', 'Wisiol et al. [7]', 'hot', 2], [2020, 'b1', 'Splitting Interpose', 'Wisiol et al. [6]', 'hot', 2],
+    [2019, 'b2', 'Lightweight, otra vez', 'Wisiol et al. [7]', 'hot', 2], [2020, 'b1', 'Splitting Interpose', 'Wisiol et al. [6]', 'hot', 2],
     [2022, 'a2', 'Redes neuronales', 'Wisiol et al. [4]', 'hot', 2], [2025, 'b1', 'MPUF modelada', 'Wang et al. [8]', 'hot', 2],
   ];
   const tiers = { a1: 420, a2: 320, b1: 600, b2: 700 };
   const groups = [[], [], []];
   ev.forEach(([yr, tier, t1, t2, c, step]) => {
-    const x = X(yr), y = tiers[tier], g = el('g', {}, svg), up = y < AX, anchor = yr === 2025 ? 'end' : yr === 2010 ? 'start' : 'middle';
+    const x = X(yr) + ({ '2016a2': -16, '2016b1': 16, '2019a1': -16, '2019b2': 16 }[yr + tier] || 0), y = tiers[tier], g = el('g', {}, svg), up = y < AX, anchor = yr === 2025 ? 'end' : yr === 2010 ? 'start' : 'middle';
     const tx0 = yr === 2025 ? x + 20 : yr === 2010 ? x - 20 : x;
     el('line', { x1: x, y1: AX, x2: x, y2: up ? y + 18 : y - 46, stroke: `var(--${c})`, 'stroke-width': 2, opacity: .6 }, g);
     el('circle', { cx: x, cy: AX, r: yr === 2013 ? 14 : 9, fill: `var(--${c})` }, g);
@@ -1182,11 +1180,11 @@ B.after = (S, svg) => {
 // ---------- 15 · demo code + flow ----------
 B.demointro = (S, svg) => {
   const lines = [
-    ['c', '# 1 · Simular un chip'], ['', 'puf = <span class="f">ArbiterPUF</span>(n=<span class="n">64</span>)'],
-    ['', 'C = <span class="f">retos_aleatorios</span>(<span class="n">30_000</span>)'], ['', 'R = puf.<span class="f">responde</span>(C)'],
-    ['c', '# 2 · Entrenar con el 70 %'], ['', 'X = <span class="f">transformar</span>(C)   <span class="c"># Φ(C)</span>'],
-    ['', 'modelo = <span class="f">LogisticRegression</span>()'], ['', 'modelo.<span class="f">fit</span>(X_train, R_train)'],
-    ['c', '# 3 · Probar con retos nuevos'], ['', 'modelo.<span class="f">score</span>(X_test, R_test)'],
+    ['c', '# 1 · Simular un chip'], ['', 'puf = <span class="f">ArbiterPUF</span>(bits=<span class="n">64</span>)'],
+    ['', 'C = <span class="f">retos_aleatorios</span>(<span class="n">26_000</span>)'], ['', 'R = puf.<span class="f">responde</span>(C)'],
+    ['c', '# 2 · Entrenar con 21.000 CRP'], ['', 'X = <span class="f">transformar</span>(C)   <span class="c"># Φ(C)</span>'],
+    ['', 'modelo = <span class="f">LogisticRegression</span>()'], ['', 'modelo.<span class="f">fit</span>(X[:<span class="n">21_000</span>], R[:<span class="n">21_000</span>])'],
+    ['c', '# 3 · Probar con 5.000 retos nuevos'], ['', 'modelo.<span class="f">score</span>(X[<span class="n">21_000</span>:], R[<span class="n">21_000</span>:])'],
   ];
   const code = S.querySelector('.code');
   code.innerHTML = lines.map(([c, s]) => `<div${c ? ' class="c"' : ''}>${s}</div>`).join('');
@@ -1305,7 +1303,7 @@ B.live = (S) => {
 
 // ---------- 17 · learning curve from the group's runs ----------
 B.curve = (S, svg) => {
-  const data = [[100, 80.46], [250, 89.49], [500, 93.91], [1000, 96.64], [2555, 98.41], [5000, 99.04], [10000, 99.43], [21000, 99.70]];
+  const data = [[250, 89.98], [1000, 96.62], [2555, 98.29], [5000, 98.84], [10000, 99.23], [21000, 99.56]];
   const X = (v) => 200 + (Math.log10(v) - 2) / (Math.log10(21000) - 2) * 1060, Y = (a) => 820 - (a - 80) / 20 * 480;
   const ax = el('g', {}, svg);
   [80, 85, 90, 95, 100].forEach((a) => {
@@ -1316,14 +1314,14 @@ B.curve = (S, svg) => {
   tx(ax, 730, 900, 'CRP de entrenamiento (escala logarítmica)', { 'text-anchor': 'middle', 'font-size': 20 });
   const path = drawable(el('path', { d: 'M' + data.map(([v, a]) => `${X(v)},${Y(a)}`).join(' L'), fill: 'none', stroke: 'var(--vio)', 'stroke-width': 5, 'stroke-linejoin': 'round' }, svg));
   const dots = data.map(([v, a]) => el('circle', { cx: X(v), cy: Y(a), r: 9, fill: 'var(--vio)' }, svg));
-  const l0 = tx(svg, X(100) + 18, Y(80.46) + 8, '80,5 %', { fill: 'var(--vio)', 'font-size': 22 });
-  const l1 = tx(svg, X(21000), Y(99.7) - 22, '99,7 %', { 'text-anchor': 'middle', fill: 'var(--vio)', 'font-size': 24, 'font-weight': 600 });
+  const l0 = tx(svg, X(250) + 18, Y(89.98) + 8, '90,0 %', { fill: 'var(--vio)', 'font-size': 22 });
+  const l1 = tx(svg, X(21000), Y(99.56) - 22, '99,6 %', { 'text-anchor': 'middle', fill: 'var(--vio)', 'font-size': 24, 'font-weight': 600 });
   const pX = X(2555), pY = Y(99);
   const mark = el('g', {}, svg);
   el('line', { x1: pX, y1: 820, x2: pX, y2: pY, stroke: 'var(--hot)', 'stroke-width': 2, 'stroke-dasharray': '6 6' }, mark);
   el('rect', { x: pX - 11, y: pY - 11, width: 22, height: 22, fill: 'var(--hot)', transform: `rotate(45 ${pX} ${pY})` }, mark);
   tx(mark, pX - 20, pY - 22, 'artículo: 99 %', { 'text-anchor': 'end', fill: 'var(--hot)', 'font-size': 22 });
-  tx(mark, pX + 20, Y(98.41) + 36, 'demo: 98,4 %', { fill: 'var(--vio)', 'font-size': 22 });
+  tx(mark, pX + 20, Y(98.29) + 36, 'demo: 98,3 %', { fill: 'var(--vio)', 'font-size': 22 });
   gsap.set(ax, { opacity: 0 }); gsap.set(dots, { opacity: 0, scale: 0, transformOrigin: '50% 50%' }); gsap.set([l0, l1, mark], { opacity: 0 });
   return {
     steps: [
@@ -1379,11 +1377,11 @@ B.noise = (S, svg) => {
     gsap.set(ds, { opacity: 0, scale: 0, transformOrigin: '50% 50%' }); gsap.set([lg, end], { opacity: 0 });
     return (tl, L) => tl.to(lg, { opacity: 1 }, L).to(p, { strokeDashoffset: 0, opacity: 1, duration: 1.2 }, '<').to(ds, { opacity: 1, scale: 1, stagger: .15, duration: .3 }, '<.1').to(end, { opacity: 1 });
   };
-  const demo = series([[0, 99.7], [2, 99.09], [5, 98.71], [10, 98.19], [20, 96.81]], 'var(--vio)', 'demo · Arbiter 64 · 21.000 CRP', 300);
+  const demo = series([[0, 99.56], [2, 99.18], [5, 98.92], [10, 98.27], [20, 96.96]], 'var(--vio)', 'demo · Arbiter 64 · 21.000 CRP', 300);
   const paper = series([[0, 99.78], [2, 97.34], [5, 95.69], [10, 93.75]], 'var(--hot)', 'artículo · 4-XOR 128 · 200.000 CRP (media)', 336);
   const note = el('g', {}, svg);
-  el('circle', { cx: X(20), cy: Y(96.81), r: 22, fill: 'none', stroke: 'var(--ok)', 'stroke-width': 3 }, note);
-  tx(note, X(20) - 30, Y(96.81) + 60, '1 de cada 5 respuestas falsa → aún 96,8 %', { 'text-anchor': 'end', fill: 'var(--ok)', 'font-size': 22 });
+  el('circle', { cx: X(20), cy: Y(96.96), r: 22, fill: 'none', stroke: 'var(--ok)', 'stroke-width': 3 }, note);
+  tx(note, X(20) - 30, Y(96.96) + 60, '1 de cada 5 respuestas falsas → aún 97,0 %', { 'text-anchor': 'end', fill: 'var(--ok)', 'font-size': 22 });
   gsap.set(ax, { opacity: 0 }); gsap.set(note, { opacity: 0 });
   return { steps: [(tl, L) => { tl.to(ax, { opacity: 1 }, L); demo(tl, L); }, paper, (tl, L) => tl.to(note, { opacity: 1 }, L)] };
 };
