@@ -507,7 +507,7 @@ B.after = (S, svg) => {
   const groups = [[], [], []];
   ev.forEach(([yr, tier, t1, t2, c, step]) => {
     const x = X(yr) + ({ '2016a2': -16, '2016b1': 16, '2019a1': -16, '2019b2': 16 }[yr + tier] || 0), y = tiers[tier], g = el('g', {}, svg), up = y < AX, anchor = yr === 2025 ? 'end' : yr === 2010 ? 'start' : 'middle';
-    const tx0 = yr === 2025 ? x + 20 : yr === 2010 ? x - 20 : x;
+    const tx0 = yr === 2025 ? x + 20 : yr === 2010 ? x - 20 : yr + tier === '2020b1' ? x + 70 : x;
     el('line', { x1: x, y1: AX, x2: x, y2: up ? y + 18 : y - 46, stroke: `var(--${c})`, 'stroke-width': 2, opacity: .6 }, g);
     el('circle', { cx: x, cy: AX, r: yr === 2013 ? 14 : 9, fill: `var(--${c})` }, g);
     tx(g, tx0, up ? y - 34 : y - 10, yr, { 'text-anchor': anchor, fill: `var(--${c})`, 'font-size': 20 });
@@ -709,8 +709,8 @@ B.silicon = (S, svg) => {
   // 6-XOR: estimated, never run on silicon
   const g6 = el('g', {}, svg), h6 = BASE - Y(700000);
   el('rect', { x: 1530, y: BASE - h6, width: 160, height: h6, rx: 6, fill: 'none', stroke: 'var(--bad)', 'stroke-width': 3, 'stroke-dasharray': '10 8' }, g6);
-  tx(g6, 1610, BASE - h6 - 14, '~700.000 ?', { 'text-anchor': 'middle', fill: 'var(--bad)', 'font-size': 24 });
-  tx(g6, 1610, 736, 'estimación', { 'text-anchor': 'middle', 'font-size': 20 });
+  tx(g6, 1610, BASE - h6 - 14, '~700.000 CRP estimados', { 'text-anchor': 'middle', fill: 'var(--bad)', 'font-size': 24 });
+  tx(g6, 1610, 736, 'sin ensayo en silicio', { 'text-anchor': 'middle', 'font-size': 20 });
   tx(g6, 1610, 790, '6-XOR · 64 etapas', { 'text-anchor': 'middle', fill: 'var(--ink)', 'font-size': 28, 'font-weight': 600, style: SANS });
   tx(g6, 1610, BASE - h6 / 2 - 10, 'Límite del', { 'text-anchor': 'middle', fill: 'var(--bad)', 'font-size': 22 });
   tx(g6, 1610, BASE - h6 / 2 + 20, 'experimento', { 'text-anchor': 'middle', fill: 'var(--bad)', 'font-size': 22 });
