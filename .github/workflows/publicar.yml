@@ -1,0 +1,73 @@
+# Cada vez que se fusiona algo en main: regenera la presentación y el PDF
+# y los publica en https://anglgg.github.io/puf-presentacion/
+name: Publicar
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: publicar
+  cancel-in-progress: false
+
+jobs:
+  publicar:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Regenerar presentacion.html
+        run: python fuente/build.py
+
+      - name: Generar el PDF
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq libimage-exiftool-perl qpdf > /dev/null
+          mkdir -p _site
+          google-chrome --headless=new --disable-gpu --no-sandbox --no-pdf-header-footer \
+            --virtual-time-budget=8000 --print-to-pdf=_site/bruto.pdf \
+            "file://$PWD/presentacion.html?pdf"
+          exiftool -q -all= -overwrite_original _site/bruto.pdf
+          qpdf --linearize _site/bruto.pdf _site/presentacion.pdf
+          rm _site/bruto.pdf
+          paginas=$(qpdf --show-npages _site/presentacion.pdf)
+          echo "PDF con $paginas páginas"
+          [ "$paginas" -gt 1 ]
+
+      - name: Guardar el HTML regenerado en el repo
+        run: |
+          if git diff --quiet -- presentacion.html; then
+            echo "presentacion.html ya estaba al día"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          git add presentacion.html
+          git commit -m "Regenera presentacion.html"
+          git pull --rebase origin main
+          git push origin HEAD:main
+
+      - name: Preparar la web
+        run: |
+          cp presentacion.html _site/index.html
+          touch _site/.nojekyll
+
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+      - id: deploy
+        uses: actions/deploy-pages@v4

@@ -408,7 +408,7 @@ html.pdf .slide { position: relative; visibility: visible; opacity: 1 !important
 <section class="slide" data-sec="02" data-build="xorattack">
   <h2 class="t">Cómo se ataca una XOR: <em>k modelos a la vez</em></h2>
   <div class="mono" style="left:96px;top:236px;font-size:36px" data-step="0">t̂ = sgn(<span class="hot">ŵ₁</span>ᵀΦ) · sgn(<span class="hot">ŵ₂</span>ᵀΦ) · sgn(<span class="hot">ŵ₃</span>ᵀΦ)</div>
-  <p class="lead" style="top:300px" data-step="0">Con los bits como ±1, un XOR es un producto: 1⊕0⊕1 = 0 ↔ (−1)·(+1)·(−1) = +1</p>
+  <p class="lead" style="top:300px" data-step="0">Con los bits como ±1, un XOR es un producto: <span class="mono">1⊕0⊕1 = 0 ↔ (−1)·(+1)·(−1) = +1</span></p>
   <svg class="full" viewBox="0 0 1920 1080"></svg>
   <div class="card" style="left:1340px;top:430px;width:484px" data-step="2"><h3>Más XOR, más valles</h3><p>Cada carrera añadida <b>multiplica los reinicios</b>: por eso el tiempo se dispara</p></div>
   <div class="say" style="left:96px;top:880px;width:1700px;font-size:32px" data-step="3">64 etapas · 4 XOR · 12.000 CRP: <span class="cold">~5 intentos</span> hasta acertar<small>En la demo lo veremos con una 2-XOR: el ataque lineal falla y el de productos cruzados la rompe.</small></div>
@@ -420,7 +420,7 @@ html.pdf .slide { position: relative; visibility: visible; opacity: 1 !important
   <h2 class="t">Más XOR: los CRP crecen poco, <em>el tiempo se dispara</em></h2>
   <p class="lead">Tiempo de entrenamiento para acertar el 99&nbsp;% (escala logarítmica)</p>
   <svg class="full" viewBox="0 0 1920 1080"></svg>
-  <div class="say" style="left:96px;top:880px;width:1700px;font-size:34px" data-step="2">Pero cada XOR también suma ruido: <span class="cold">no se pueden añadir sin límite</span></div>
+  <div class="say" style="left:96px;top:880px;width:1700px;font-size:34px">Pero cada XOR también suma ruido: <span class="cold">no se pueden añadir sin límite</span></div>
   <div class="src" style="left:1500px">[1, §IV, Tabla II]</div>
 </section>
 
@@ -428,7 +428,8 @@ html.pdf .slide { position: relative; visibility: visible; opacity: 1 !important
 <section class="slide" data-sec="02" data-build="lwff">
   <h2 class="t">Mezclar el reto o decidir <em>a mitad de carrera</em></h2>
   <svg class="full" viewBox="0 0 1920 1080"></svg>
-  <div class="card" style="left:96px;top:660px;width:840px" data-step="0"><div class="k">LIGHTWEIGHT SECURE</div><p>128 etapas · 5 XOR: <b>1.000.000 CRP</b> y <b class="cold">267 días</b>. La más dura del artículo (~100 intentos)… y también cae.</p></div>
+  <div class="card" style="left:96px;top:660px;width:840px" data-step="0"><div class="k">LIGHTWEIGHT SECURE</div><p>128 etapas · 5 XOR: <b>1.000.000 CRP</b> y <b class="cold">267 días</b>. La más dura del artículo… y también cae. Con 64 etapas y 4 XOR necesita ~100 intentos (la XOR, ~5).</p></div>
+  <div class="card" style="left:984px;top:660px;width:840px" data-step="1"><div class="k">FEED-FORWARD</div><p>Parte del reto lo decide <b>el propio chip</b> a mitad de carrera → ya no es una suma y <b class="cold">la regresión logística deja de servir</b>. Se ataca de otra forma…</p></div>
   <div class="src">[1, §V–VI, Tablas III–IV]</div>
 </section>
 
@@ -436,20 +437,30 @@ html.pdf .slide { position: relative; visibility: visible; opacity: 1 !important
 <section class="slide" data-sec="02" data-build="evo">
   <h2 class="t">Feed-Forward: <em>selección natural</em> de chips falsos</h2>
   <svg class="full" viewBox="0 0 1920 1080"></svg>
-  <div class="card" style="left:1260px;top:250px;width:564px" data-step="0"><div class="k">1 · GENERAR</div><p>Chips falsos con <b>retrasos al azar</b></p></div>
+  <div class="card" style="left:1260px;top:250px;width:564px" data-step="0"><div class="k">1 · GENERAR</div><p>Chips falsos con <b>retardos al azar</b></p></div>
   <div class="card" style="left:1260px;top:395px;width:564px" data-step="1"><div class="k">2 · PROBAR</div><p>¿Cuántos CRP capturados <b>aciertan</b>?</p></div>
   <div class="card" style="left:1260px;top:540px;width:564px" data-step="2"><div class="k">3 · SELECCIONAR Y COPIAR</div><p>Los mejores se copian <b>con pequeños cambios</b></p></div>
-  <div class="card hl" style="left:1260px;top:710px;width:564px;border-color:var(--cold);box-shadow:0 0 0 1px var(--cold) inset" data-step="3"><div class="k">RESULTADO · 64 ETAPAS</div><p><b>97,7–99,5&nbsp;%</b> con 50.000 CRP. El chip real solo se repite el <b>90&nbsp;%</b></p></div>
+  <div class="card hl" style="left:1260px;top:710px;width:564px;border-color:var(--cold);box-shadow:0 0 0 1px var(--cold) inset" data-step="3"><div class="k">RESULTADO · 64 ETAPAS</div><p><b>97,7–99,5&nbsp;%</b> con 50.000 CRP. El chip real solo repite su respuesta el <b>90&nbsp;%</b> de las veces</p></div>
   <div class="src">[1, §VI, Tabla IV] · (6,36)-ES, también en nuestra demo</div>
 </section>
 
-<!-- 13 · RO y resumen -->
+<!-- 13 · RO -->
 <section class="slide" data-sec="02" data-build="ro">
-  <h2 class="t">Ring Oscillator y resumen: <em>todas caen</em></h2>
+  <h2 class="t">Ring Oscillator: <em>basta con ordenar</em></h2>
+  <p class="lead">El reto elige dos osciladores; la respuesta dice cuál oscila más rápido.</p>
   <svg class="full" viewBox="0 0 1920 1080"></svg>
-  <div class="card" style="left:96px;top:720px;width:780px" data-step="1"><p>La respuesta solo depende del <b>orden de velocidades</b>. Basta ordenarlos: con 1.024 osciladores, <b class="cold">83.941 CRP</b> para el 99&nbsp;%.</p></div>
-  <div class="mono muted" style="left:1000px;top:250px;font-size:22px" data-step="2">CUÁNTO CUESTA ROMPERLA</div>
-  <div class="src">[1, §VII, Tablas I–V]</div>
+  <div class="card" style="left:96px;top:690px;width:840px" data-step="1"><div class="k">SOLO IMPORTA EL ORDEN</div><p>La respuesta solo depende del <b>orden de velocidades</b>. Con 1.024 osciladores, <b class="cold">83.941 CRP</b> para el 99&nbsp;%.</p></div>
+  <div class="card" style="left:984px;top:690px;width:840px" data-step="2"><div class="k">TRANSITIVIDAD</div><p>Si A gana a B y B gana a C, <b>A gana a C</b> sin haberlo preguntado nunca.</p></div>
+  <div class="src">[1, §VII, Tabla V]</div>
+</section>
+
+<!-- 13b · Resumen -->
+<section class="slide" data-sec="02" data-build="rosum">
+  <h2 class="t">Resumen: <em>todas caen</em></h2>
+  <div class="mono muted" style="left:96px;top:250px;font-size:22px" data-step="0">CUÁNTO CUESTA ROMPERLA · CRP PARA EL 99&nbsp;% · ESCALA LOGARÍTMICA</div>
+  <svg class="full" viewBox="0 0 1920 1080"></svg>
+  <div class="say" style="left:96px;top:860px;width:1700px;font-size:34px" data-step="1">Cambia el coste, pero <span class="cold">ninguna resiste</span></div>
+  <div class="src">[1, Tablas I–V]</div>
 </section>
 
 <!-- 15 · La demo -->
@@ -774,7 +785,7 @@ B.map = (S, svg, idx) => {
     const rows = LEGEND.map(([k, name, who, min]) => {
       const d = document.createElement('div');
       d.style.setProperty('--c', SECC[k]);
-      d.innerHTML = `<i></i><b>${k} ${name}</b> ${who} · ~${min} min`;
+      d.innerHTML = `<i></i><b>${k} ${name}</b> ${who}`;
       lg.appendChild(d); return d;
     });
     gsap.set(rows, { opacity: 0, x: -20 });
@@ -1047,7 +1058,9 @@ B.xortable = (S, svg) => {
     return (tl, L) => tl.to(g, { opacity: 1 }, L).to(bars, { scaleX: 1, duration: 1, stagger: .2, ease: 'power3.out' }, '<').to(labels, { opacity: 1, x: 0, stagger: .2 }, '<.5');
   });
   gsap.set(grid, { opacity: 0 });
-  return { steps: [(tl, L) => { tl.to(grid, { opacity: 1 }, L); parts[0](tl, L); }, parts[1]] };
+  const say = S.querySelector('.say');
+  gsap.set(say, { opacity: 0, y: 24 });
+  return { steps: [(tl, L) => { tl.to(grid, { opacity: 1 }, L); parts[0](tl, L); parts[1](tl, L + '+=.8'); tl.to(say, { opacity: 1, y: 0 }, L + '+=2'); }] };
 };
 
 // ---------- 12 · Lightweight + Feed-Forward ----------
@@ -1101,33 +1114,21 @@ B.lwff = (S, svg) => {
   };
 };
 
-// ---------- 13 · ring oscillators sort + summary ----------
+// ---------- 13 · ring oscillators: sort by speed ----------
 B.ro = (S, svg) => {
-  const r = rng(9), rings = [];
+  const r = rng(9), rings = [], X0 = 260, DX = 200;
   for (let i = 0; i < 8; i++) {
-    const f = 180 + Math.round(r() * 40), x = 150 + i * 100, g = el('g', {}, svg);
-    el('circle', { cx: x, cy: 430, r: 36, fill: 'none', stroke: 'var(--box-stroke)', 'stroke-width': 4 }, g);
-    const dot = el('circle', { cx: x, cy: 394, r: 9, fill: 'var(--cold)' }, g);
-    tx(g, x, 500, f, { 'text-anchor': 'middle', fill: 'var(--ink)', 'font-size': 22 });
+    const f = 180 + Math.round(r() * 40), x = X0 + i * DX, g = el('g', {}, svg);
+    el('circle', { cx: x, cy: 470, r: 44, fill: 'none', stroke: 'var(--box-stroke)', 'stroke-width': 4 }, g);
+    const dot = el('circle', { cx: x, cy: 426, r: 11, fill: 'var(--cold)' }, g);
+    tx(g, x, 560, f, { 'text-anchor': 'middle', fill: 'var(--ink)', 'font-size': 26 });
     rings.push({ g, dot, f, x });
   }
-  const unit = tx(svg, 96, 560, 'frecuencia (MHz)', { 'font-size': 20 });
+  const unit = tx(svg, X0 - 44, 610, 'frecuencia (MHz)', { 'font-size': 20 });
   const order = [...rings].sort((p, q) => q.f - p.f);
-  const sortLab = tx(svg, 150, 330, 'más rápido  →  más lento', { fill: 'var(--cold)', 'font-size': 22 });
-  rings.forEach((g) => gsap.set(g.dot, { svgOrigin: `${g.x} 430` }));
+  const sortLab = tx(svg, X0 - 44, 370, 'más rápido  →  más lento', { fill: 'var(--cold)', 'font-size': 24 });
+  rings.forEach((g) => gsap.set(g.dot, { svgOrigin: `${g.x} 470` }));
   gsap.set([...rings.map((g) => g.g), unit], { opacity: 0, y: 20 }); gsap.set(sortLab, { opacity: 0 });
-  // summary bars
-  const X = (v) => 1260 + (Math.log10(v) - 3) / 3.2 * 420;
-  const rows = [['Arbiter 64', 2555], ['XOR 5 × 64', 80000], ['Feed-Forward 64 *', 50000], ['Lightweight 5 × 128', 1000000], ['Ring Osc. 1.024', 83941]].map(([name, v], i) => {
-    const y = 320 + i * 80, g = el('g', {}, svg);
-    tx(g, 1000, y + 8, name, { fill: 'var(--ink)', 'font-size': 22 });
-    const bar = el('rect', { x: 1260, y: y - 16, width: X(v) - 1260, height: 32, rx: 6, fill: 'var(--cold)' }, svg);
-    const v2 = tx(svg, X(v) + 12, y + 8, `${fmt(v)} ✓`, { fill: 'var(--ok)', 'font-size': 22 });
-    gsap.set(g, { opacity: 0 }); gsap.set(bar, { scaleX: 0, transformOrigin: '0% 50%' }); gsap.set(v2, { opacity: 0 });
-    return [g, bar, v2];
-  });
-  const sub = tx(svg, 1000, 735, 'CRP para el 99 % · * FF: 50.000 CRP → 97,7–99,5 %', { 'font-size': 20 });
-  gsap.set(sub, { opacity: 0 });
   return {
     steps: [
       (tl, L) => {
@@ -1136,10 +1137,29 @@ B.ro = (S, svg) => {
       },
       (tl, L) => {
         tl.to(sortLab, { opacity: 1 }, L);
-        order.forEach((g, i) => tl.to(g.g, { x: 150 + i * 100 - g.x, duration: .9, ease: 'power2.inOut' }, L));
+        order.forEach((g, i) => tl.to(g.g, { x: X0 + i * DX - g.x, duration: .9, ease: 'power2.inOut' }, L));
       },
-      (tl, L) => rows.forEach(([g, bar, v], i) => tl.to(g, { opacity: 1 }, L + '+=' + i * .15).to(bar, { scaleX: 1, duration: .8 }, '<').to(v, { opacity: 1 }, '<.5'))
-        || tl.to(sub, { opacity: 1 }),
+      null,
+    ],
+  };
+};
+
+// ---------- 13b · summary: cost to break each variant ----------
+B.rosum = (S, svg) => {
+  const X0 = 560, X = (v) => X0 + (Math.log10(v) - 3) / 3.2 * 1000;
+  const rows = [['Arbiter 64', 2555], ['XOR 5 × 64', 80000], ['Feed-Forward 64 *', 50000], ['Lightweight 5 × 128', 1000000], ['Ring Osc. 1.024', 83941]].map(([name, v], i) => {
+    const y = 350 + i * 95, g = el('g', {}, svg);
+    tx(g, 96, y + 10, name, { fill: 'var(--ink)', 'font-size': 30 });
+    const bar = el('rect', { x: X0, y: y - 22, width: X(v) - X0, height: 44, rx: 6, fill: 'var(--cold)' }, svg);
+    const v2 = tx(svg, X(v) + 16, y + 10, `${fmt(v)} ✓`, { fill: 'var(--ok)', 'font-size': 30 });
+    gsap.set(g, { opacity: 0 }); gsap.set(bar, { scaleX: 0, transformOrigin: '0% 50%' }); gsap.set(v2, { opacity: 0 });
+    return [g, bar, v2];
+  });
+  const sub = tx(svg, 96, 820, '* Feed-Forward: 50.000 CRP → 97,7–99,5 % (mejor de 40 intentos)', { 'font-size': 22 });
+  gsap.set(sub, { opacity: 0 });
+  return {
+    steps: [
+      (tl, L) => { rows.forEach(([g, bar, v], i) => tl.to(g, { opacity: 1 }, L + '+=' + i * .15).to(bar, { scaleX: 1, duration: .8 }, '<').to(v, { opacity: 1 }, '<.5')); tl.to(sub, { opacity: 1 }); },
     ],
   };
 };
@@ -1464,7 +1484,7 @@ B.xorattack = (S, svg) => {
 B.evo = (S, svg) => {
   const r = rng(21), T = [860, 520], n = 24, keep = 8;
   const box = el('rect', { x: 96, y: 250, width: 1120, height: 640, rx: 6, fill: 'rgba(255,255,255,.55)', stroke: 'var(--line)', 'stroke-width': 2 }, svg);
-  const gl = tx(svg, 126, 296, 'cada punto = un chip falso (unos retrasos)', { 'font-size': 20 });
+  const gl = tx(svg, 126, 296, 'cada punto = un chip falso (unos retardos)', { 'font-size': 20 });
   const genT = tx(svg, 1186, 296, '', { 'text-anchor': 'end', fill: 'var(--cold)', 'font-size': 24, 'font-weight': 600 });
   const star = el('path', { d: Array.from({ length: 10 }, (_, k) => { const a = -Math.PI / 2 + k * Math.PI / 5, R = k % 2 ? 11 : 26; return `${k ? 'L' : 'M'}${T[0] + R * Math.cos(a)},${T[1] + R * Math.sin(a)}`; }).join('') + 'Z', fill: 'var(--hot)' }, svg);
   const starL = tx(svg, T[0] + 40, T[1] + 8, 'chip real', { fill: 'var(--hot)', 'font-size': 22 });

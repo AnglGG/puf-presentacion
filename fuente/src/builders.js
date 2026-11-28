@@ -1,0 +1,888 @@
+// ---------- helpers ----------
+const Q = new URLSearchParams(location.search), PDF = Q.has('pdf');
+const NS = 'http://www.w3.org/2000/svg';
+const el = (tag, attrs = {}, parent) => {
+  const n = document.createElementNS(NS, tag);
+  for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, v);
+  if (parent) parent.appendChild(n);
+  return n;
+};
+const tx = (parent, x, y, s, a = {}) => { const t = el('text', { x, y, fill: 'var(--muted)', 'font-size': 22, ...a }, parent); t.textContent = s; return t; };
+const fmt = (v, d = 0) => {
+  const [i, f] = Math.abs(v).toFixed(d).split('.');
+  const s = i.replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+  return (v < 0 ? '−' : '') + (f ? s + ',' + f : s);
+};
+const rng = (seed) => () => {
+  seed = (seed + 0x6D2B79F5) | 0;
+  let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+  t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+  return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+};
+const hide = (t, y = 20) => gsap.set(t, { opacity: 0, y });
+const drawable = (p) => { const l = p.getTotalLength(); gsap.set(p, { strokeDasharray: l, strokeDashoffset: l, opacity: 0 }); return p; };
+const draw = (tl, ps, pos, o = {}) => tl.to(ps, { strokeDashoffset: 0, opacity: 1, duration: .8, ease: 'power2.inOut', stagger: .08, ...o }, pos);
+const count = (tl, node, to, { d = 0, from = 0, dur = 1.4, pos, suffix = '' } = {}) => {
+  const o = { v: from };
+  return tl.to(o, { v: to, duration: dur, ease: 'power2.out', onUpdate: () => { node.textContent = fmt(o.v, d) + suffix; } }, pos);
+};
+const SECC = { '01': 'var(--hot)', '02': 'var(--cold)', '03': 'var(--vio)', '04': 'var(--ok)' };
+const SANS = 'font-family:var(--sans)';
+const B = {};
+
+// ---------- 1 · cover: a chip whose cells light up ----------
+B.cover = (S, svg) => {
+  const r = rng(7), g = el('g', {}, svg), cx = 1500, cy = 540, h = 180;
+  const traces = [], pads = [];
+  for (let i = 0; i < 7; i++) {
+    const o = -150 + i * 50, a = 40 + r() * 50, b = 50 + r() * 70, j = (r() - .5) * 70;
+    const ds = [
+      [`M${cx + h},${cy + o} h${a} l40,${j} h${b}`, cx + h + a + 40 + b, cy + o + j],
+      [`M${cx - h},${cy + o} h-${a * .6} l-30,${j}`, cx - h - a * .6 - 30, cy + o + j],
+      [`M${cx + o},${cy - h} v-${a} l${j},-40 v-${b}`, cx + o + j, cy - h - a - 40 - b],
+      [`M${cx + o},${cy + h} v${a} l${j},40 v${b * .6}`, cx + o + j, cy + h + a + 40 + b * .6],
+    ];
+    for (const [d, x, y] of ds) {
+      traces.push(drawable(el('path', { d, fill: 'none', stroke: '#cdc6b6', 'stroke-width': 4, 'stroke-linecap': 'round' }, g)));
+      pads.push(el('circle', { cx: x, cy: y, r: 7, fill: '#a9a191' }, g));
+    }
+  }
+  const body = el('rect', { x: cx - h, y: cy - h, width: 2 * h, height: 2 * h, rx: 6, fill: 'var(--box)', stroke: 'var(--box-stroke)', 'stroke-width': 3 }, g);
+  const cells = [], ops = [];
+  for (let i = 0; i < 36; i++) {
+    const x = cx - 142 + (i % 6) * 49, y = cy - 142 + Math.floor(i / 6) * 49;
+    cells.push(el('rect', { x, y, width: 40, height: 40, rx: 6, fill: r() < .55 ? 'var(--hot)' : 'var(--cold)' }, g));
+    ops.push(.12 + r() * .8);
+  }
+  gsap.set(body, { opacity: 0, scale: .9, transformOrigin: '50% 50%' });
+  gsap.set([...cells, ...pads], { opacity: 0 });
+  return {
+    steps: [(tl, L) => {
+      tl.to(body, { opacity: 1, scale: 1, duration: .8 }, L)
+        .to(traces, { strokeDashoffset: 0, opacity: 1, duration: .9, stagger: .025, ease: 'power2.inOut' }, '<.2')
+        .to(pads, { opacity: 1, duration: .3, stagger: .02 }, '<.5')
+        .to(cells, { opacity: (i) => ops[i], duration: .5, stagger: { each: .03, from: 'random' } }, '<');
+    }],
+  };
+};
+
+// ---------- 2 · guess: 64 random challenge bits ----------
+B.guess = (S) => {
+  const box = S.querySelector('.bits'), r = rng(42), spans = [];
+  for (let i = 0; i < 64; i++) { const s = document.createElement('span'); s.textContent = r() < .5 ? '0' : '1'; box.appendChild(s); spans.push(s); }
+  gsap.set(spans, { opacity: 0, y: -12 });
+  return { steps: [(tl, L) => tl.to(spans, { opacity: 1, y: 0, duration: .3, stagger: .012 }, L)] };
+};
+
+// ---------- 3 / 24 · concept map ----------
+const MAP = [
+  ['puf', 250, 400, 'PUF', 'huella del chip', '01'], ['crp', 600, 400, 'CRP', 'reto → respuesta', '01'],
+  ['arb', 950, 400, 'Arbiter PUF', 'carrera de señales', '01'], ['lin', 1300, 400, 'Modelo lineal', 'Δ = wᵀΦ(C)', '01'],
+  ['lr', 1650, 400, 'Regresión logística', 'el ataque', '01'], ['var', 950, 610, 'Variantes', 'XOR · LW · FF · RO', '02'],
+  ['post', 600, 610, 'Ataques nuevos', '2015 – 2025', '04'], ['demo', 1650, 610, 'Nuestra demo', 'Python + en directo', '03'],
+  ['real', 1650, 820, 'Silicio y ruido', 'FPGA · ASIC', '04'], ['def', 950, 820, 'Defensas', 'ocultar · limitar', '04'],
+  ['conc', 1300, 820, 'Conclusiones', 'qué sigue vigente', '04'],
+].map(([id, x, y, b, s, sec]) => ({ id, x, y, b, s, sec }));
+const EDGES = [['puf', 'crp'], ['crp', 'arb'], ['arb', 'lin'], ['lin', 'lr'], ['arb', 'var'], ['var', 'post'], ['lr', 'demo'], ['demo', 'real'], ['var', 'def'], ['def', 'conc'], ['real', 'conc']];
+const PATH = ['puf', 'crp', 'arb', 'lin', 'lr', 'demo', 'real', 'conc'];
+const LEGEND = [['01', 'Fundamentos', 'Javi', 8], ['02', 'Variantes', 'Alejandro', 6], ['03', 'Demo', 'Jaime', 8], ['04', 'Resultados y límites', 'Ángel', 8]];
+B.map = (S, svg, idx) => {
+  const closing = S.dataset.mode === 'closing', wrap = S.querySelector('.mapnodes');
+  const mk = `ah${idx}`;
+  const defs = el('defs', {}, svg), m = el('marker', { id: mk, viewBox: '0 0 10 10', refX: 8, refY: 5, markerWidth: 6, markerHeight: 6, orient: 'auto' }, defs);
+  el('path', { d: 'M0,0 L10,5 L0,10z', fill: '#55524c' }, m);
+  const N = Object.fromEntries(MAP.map((n) => {
+    const d = document.createElement('div');
+    d.className = 'node'; d.style.cssText = `left:${n.x}px;top:${n.y}px;--c:${SECC[n.sec]}`;
+    d.innerHTML = `<b>${n.b}</b><span>${n.s}</span>`;
+    wrap.appendChild(d);
+    return [n.id, { ...n, d }];
+  }));
+  const E = EDGES.map(([a, b]) => {
+    const A = N[a], Bn = N[b];
+    const d = A.y === Bn.y
+      ? `M${A.x + Math.sign(Bn.x - A.x) * 150},${A.y} L${Bn.x - Math.sign(Bn.x - A.x) * 156},${Bn.y}`
+      : `M${A.x},${A.y + Math.sign(Bn.y - A.y) * 55} L${Bn.x},${Bn.y - Math.sign(Bn.y - A.y) * 61}`;
+    const p = drawable(el('path', { d, fill: 'none', stroke: '#8a857b', 'stroke-width': 3, 'marker-end': `url(#${mk})` }, svg));
+    return { a, b, p, sec: Bn.sec, onPath: PATH.includes(a) && PATH.includes(b) && PATH.indexOf(b) === PATH.indexOf(a) + 1 };
+  });
+  const nodes = Object.values(N);
+  gsap.set(nodes.map((n) => n.d), { opacity: 0, scale: .85 });
+  if (!closing) {
+    const lg = S.querySelector('.legend');
+    const rows = LEGEND.map(([k, name, who, min]) => {
+      const d = document.createElement('div');
+      d.style.setProperty('--c', SECC[k]);
+      d.innerHTML = `<i></i><b>${k} ${name}</b> ${who}`;
+      lg.appendChild(d); return d;
+    });
+    gsap.set(rows, { opacity: 0, x: -20 });
+    return {
+      steps: LEGEND.map(([k], i) => (tl, L) => {
+        tl.to(nodes.filter((n) => n.sec === k).map((n) => n.d), { opacity: 1, scale: 1, stagger: .12, ease: 'back.out(1.6)' }, L)
+          .to(E.filter((e) => e.sec === k).map((e) => e.p), { strokeDashoffset: 0, opacity: 1, duration: .5, stagger: .1 }, '<.2')
+          .to(rows[i], { opacity: 1, x: 0 }, L);
+      }),
+    };
+  }
+  const onNodes = PATH.map((id) => N[id].d), onEdges = E.filter((e) => e.onPath).map((e) => e.p);
+  const defE = E.filter((e) => e.a === 'def' && e.b === 'conc').map((e) => e.p);
+  return {
+    steps: [
+      (tl, L) => tl.to(nodes.map((n) => n.d), { opacity: .4, scale: 1, stagger: .04 }, L)
+        .to(E.map((e) => e.p), { strokeDashoffset: 0, opacity: .5, duration: .4, stagger: .03 }, '<.2'),
+      (tl, L) => tl.to(onNodes, { opacity: 1, boxShadow: '0 0 0 4px rgba(42,125,74,.22)', stagger: .15 }, L)
+        .to(onEdges, { stroke: '#2a7d4a', strokeWidth: 5, opacity: 1, stagger: .15 }, L),
+      (tl, L) => tl.to(N.def.d, { opacity: 1, boxShadow: '0 0 0 4px rgba(196,65,15,.22)', borderColor: '#c4410f' }, L)
+        .to(defE, { stroke: '#c4410f', strokeWidth: 5, opacity: 1 }, '<'),
+    ],
+  };
+};
+
+// ---------- 4 · PUF fingerprint: same design, different pattern ----------
+B.puf = (S, svg) => {
+  const chip = (x0, color, seed, label) => {
+    const r = rng(seed), g = el('g', {}, svg), cells = [], ops = [];
+    el('rect', { x: x0, y: 300, width: 400, height: 400, rx: 6, fill: 'var(--box)', stroke: 'var(--box-stroke)', 'stroke-width': 2 }, g);
+    for (let i = 0; i < 100; i++) {
+      cells.push(el('rect', { x: x0 + 22 + (i % 10) * 36, y: 322 + Math.floor(i / 10) * 36, width: 32, height: 32, rx: 6, fill: color }, g));
+      ops.push(.08 + r() ** 1.6 * .9);
+    }
+    tx(g, x0 + 200, 750, label, { 'text-anchor': 'middle', fill: 'var(--ink)', 'font-size': 28 });
+    gsap.set(g, { opacity: 0, y: 20 }); gsap.set(cells, { opacity: 0 });
+    return (tl, L) => tl.to(g, { opacity: 1, y: 0 }, L).to(cells, { opacity: (i) => ops[i], duration: .3, stagger: { each: .006, from: 'random' } }, '<.2');
+  };
+  const a = chip(150, 'var(--hot)', 3, 'chip A'), b = chip(690, 'var(--hot)', 11, 'chip B');
+  const cap = tx(svg, 640, 830, 'mismo diseño, mismo proceso… distinta huella', { 'text-anchor': 'middle', fill: 'var(--ink)', 'font-size': 30, style: SANS });
+  hide(cap);
+  return { steps: [a, (tl, L) => { b(tl, L); tl.to(cap, { opacity: 1, y: 0 }); }] };
+};
+
+// ---------- 5 · challenge-response protocol ----------
+B.crp = (S, svg) => {
+  const box = (x, title) => {
+    const g = el('g', {}, svg);
+    el('rect', { x, y: 300, width: 360, height: 270, rx: 6, fill: 'var(--box)', stroke: 'var(--box-stroke)', 'stroke-width': 2 }, g);
+    tx(g, x + 30, 352, title, { fill: 'var(--ink)', 'font-size': 32, 'font-weight': 600, style: SANS });
+    return g;
+  };
+  const srv = box(160, 'servidor'), chp = box(1400, 'chip con PUF');
+  const rows = [['1011…0110', '1'], ['0110…1101', '0'], ['1100…0011', '1']].map(([c, r], i) =>
+    tx(srv, 190, 412 + i * 44, `${c}  →  ${r}`, { 'font-size': 24, fill: i ? 'var(--muted)' : 'var(--ink)' }));
+  tx(chp, 1430, 412, 'responde según', { 'font-size': 24 });
+  tx(chp, 1430, 446, 'sus retardos', { 'font-size': 24 });
+  const ok = tx(svg, 340, 620, '✓ coincide → auténtico', { 'text-anchor': 'middle', fill: 'var(--ok)', 'font-size': 28 });
+  const go = drawable(el('path', { d: 'M540,410 L1380,410', stroke: 'var(--hot)', 'stroke-width': 5, fill: 'none' }, svg));
+  const back = drawable(el('path', { d: 'M1380,490 L540,490', stroke: 'var(--cold)', 'stroke-width': 5, fill: 'none' }, svg));
+  const lgo = tx(svg, 960, 390, 'reto C = 1011…0110', { 'text-anchor': 'middle', fill: 'var(--hot)', 'font-size': 28 });
+  const lback = tx(svg, 960, 535, 'respuesta R = 1', { 'text-anchor': 'middle', fill: 'var(--cold)', 'font-size': 28 });
+  const d1 = el('circle', { r: 12, fill: 'var(--hot)' }, svg), d2 = el('circle', { r: 12, fill: 'var(--cold)' }, svg);
+  const caps = ['1 · Registro: el servidor guarda miles de pares (C, R)', '2 · Para autenticar, envía un reto que no ha usado', '3 · Si la respuesta coincide, el chip es auténtico']
+    .map((s) => tx(svg, 960, 700, s, { 'text-anchor': 'middle', fill: 'var(--ink)', 'font-size': 32, style: SANS }));
+  gsap.set([srv, chp], { opacity: 0, y: 20 });
+  gsap.set([ok, lgo, lback, d1, d2, ...caps], { opacity: 0 });
+  gsap.set(rows, { opacity: 0, x: -10 });
+  return {
+    steps: [
+      (tl, L) => tl.to([srv, chp], { opacity: 1, y: 0, stagger: .15 }, L).to(rows, { opacity: 1, x: 0, stagger: .15 }).to(caps[0], { opacity: 1 }, '<'),
+      (tl, L) => tl.to(caps[0], { opacity: 0, duration: .3 }, L).to(caps[1], { opacity: 1 })
+        .to(lgo, { opacity: 1 }, L).to(d1, { opacity: 1, duration: .1 }, L)
+        .to(d1, { motionPath: { path: go, align: go, alignOrigin: [.5, .5] }, duration: 1.2, ease: 'power1.inOut' }, L)
+        .to(go, { strokeDashoffset: 0, opacity: 1, duration: 1.2, ease: 'power1.inOut' }, L),
+      (tl, L) => tl.to(caps[1], { opacity: 0, duration: .3 }, L).to(caps[2], { opacity: 1 })
+        .to(lback, { opacity: 1 }, L).to(d2, { opacity: 1, duration: .1 }, L)
+        .to(d2, { motionPath: { path: back, align: back, alignOrigin: [.5, .5] }, duration: 1.2, ease: 'power1.inOut' }, L)
+        .to(back, { strokeDashoffset: 0, opacity: 1, duration: 1.2, ease: 'power1.inOut' }, L)
+        .to(rows[0], { fill: '#2a7d4a' }).to(ok, { opacity: 1 }, '<'),
+    ],
+  };
+};
+
+// ---------- 6 · Arbiter race (approved prototype) ----------
+B.arbiter = (S, svg) => {
+  const Y = { top: 520, bot: 680 }, X0 = 210, XARB = 1530, BOX = 110;
+  const stages = [{ x: 300, bit: 1, name: '1' }, { x: 470, bit: 0, name: '2' }, { x: 640, bit: 1, name: '3' },
+    { x: 810, bit: 1, name: '4' }, { x: 980, bit: 0, name: '5' }, { x: 1320, bit: 1, name: '64' }];
+  const GAP = { from: 1090, to: 1320 };
+  const src = el('g', {}, svg);
+  el('rect', { x: 96, y: 540, width: 114, height: 120, rx: 6, fill: 'var(--box)', stroke: 'var(--box-stroke)', 'stroke-width': 2 }, src);
+  tx(src, 153, 610, 'pulso', { 'text-anchor': 'middle', 'font-size': 24 });
+  const lanes = el('g', {}, svg), segs = [[X0, stages[0].x]];
+  for (let i = 0; i < stages.length - 1; i++) {
+    const a = stages[i].x + BOX, b = stages[i + 1].x;
+    if (i === 4) { segs.push([a, GAP.from + 50]); segs.push([GAP.to - 50, b]); } else segs.push([a, b]);
+  }
+  segs.push([stages.at(-1).x + BOX, XARB]);
+  for (const [a, b] of segs) for (const y of [Y.top, Y.bot]) el('line', { x1: a, y1: y, x2: b, y2: y, stroke: 'var(--line)', 'stroke-width': 6, 'stroke-linecap': 'round' }, lanes);
+  for (const y of [Y.top, Y.bot]) tx(lanes, (GAP.from + GAP.to) / 2, y + 12, '···', { 'text-anchor': 'middle', 'font-size': 40 });
+  const boxes = [], bits = [], wires = [];
+  stages.forEach((s) => {
+    const g = el('g', {}, svg);
+    el('rect', { x: s.x, y: 450, width: BOX, height: 300, rx: 6, fill: 'var(--box)', stroke: 'var(--box-stroke)', 'stroke-width': 2 }, g);
+    tx(g, s.x + BOX / 2, 790, `etapa ${s.name}`, { 'text-anchor': 'middle' });
+    boxes.push(g);
+    bits.push(tx(svg, s.x + BOX / 2, 425, s.bit, { 'text-anchor': 'middle', fill: 'var(--ink)', 'font-size': 44, 'font-weight': 600 }));
+    const a = s.x, b = s.x + BOX;
+    (s.bit ? [`M${a},${Y.top} L${b},${Y.bot}`, `M${a},${Y.bot} L${b},${Y.top}`] : [`M${a},${Y.top} L${b},${Y.top}`, `M${a},${Y.bot} L${b},${Y.bot}`])
+      .forEach((d) => wires.push(drawable(el('path', { d, fill: 'none', stroke: '#8a857b', 'stroke-width': 5, 'stroke-linecap': 'round' }, svg))));
+  });
+  const cLabel = tx(svg, 210, 425, 'reto C =', { 'text-anchor': 'end', 'font-size': 32 });
+  const arb = el('g', {}, svg);
+  const arbRect = el('rect', { x: XARB, y: 460, width: 190, height: 280, rx: 6, fill: 'var(--box)', stroke: 'var(--box-stroke)', 'stroke-width': 2 }, arb);
+  tx(arb, XARB + 95, 595, 'árbitro', { 'text-anchor': 'middle', fill: 'var(--ink)', 'font-size': 28, 'font-weight': 600 });
+  tx(arb, XARB + 95, 632, '¿quién llega', { 'text-anchor': 'middle', 'font-size': 20 });
+  tx(arb, XARB + 95, 658, 'antes?', { 'text-anchor': 'middle', 'font-size': 20 });
+  const out = tx(svg, 1760, 618, 'R=1', { fill: 'var(--hot)', 'font-size': 64, 'font-weight': 700 });
+  const route = (startTop) => {
+    let y = startTop ? Y.top : Y.bot, d = `M${X0},${y}`;
+    stages.forEach((s) => { d += ` L${s.x},${y}`; if (s.bit) y = y === Y.top ? Y.bot : Y.top; d += ` L${s.x + BOX},${y}`; });
+    return d + ` L${XARB},${y}`;
+  };
+  const sig = (startTop, color) => {
+    const trail = drawable(el('path', { d: route(startTop), fill: 'none', stroke: color, 'stroke-width': 7, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, svg));
+    const dot = el('circle', { r: 14, fill: color, cx: 0, cy: 0 }, svg);
+    gsap.set(dot, { x: X0, y: startTop ? Y.top : Y.bot, opacity: 0 });
+    return { trail, dot };
+  };
+  const hot = sig(true, 'var(--hot)'), cold = sig(false, 'var(--cold)');
+  const eq = S.querySelector('.eq'), cap = S.querySelector('.cap'), eqn = S.querySelector('.eqn');
+  eq.innerHTML = '<span>Δt =</span> ' + [1, 2, 3].map((i) => `<span><span class="w">w<sub>${i}</sub></span>·<span class="p">φ<sub>${i}</sub>(C)</span> +</span>`).join(' ')
+    + ' <span>…</span> <span><span class="w">w<sub>64</sub></span>·<span class="p">φ<sub>64</sub>(C)</span> +</span> <span><span class="w">w<sub>65</sub></span></span>';
+  const terms = eq.querySelectorAll(':scope > span');
+  gsap.set([src, lanes, ...boxes, arb], { opacity: 0, y: 20 });
+  gsap.set([...bits, cLabel], { opacity: 0, y: -16 });
+  gsap.set(out, { opacity: 0, scale: .4, transformOrigin: '0% 50%' });
+  gsap.set([cap, eqn], { opacity: 0, y: 24 });
+  gsap.set(terms, { opacity: 0, y: 18 });
+  return {
+    steps: [
+      (tl, L) => tl.to([src, lanes, ...boxes, arb], { opacity: 1, y: 0, stagger: .06 }, L),
+      (tl, L) => tl.to(cLabel, { opacity: 1, y: 0 }, L).to(bits, { opacity: 1, y: 0, stagger: .12 }, '<')
+        .to(wires, { strokeDashoffset: 0, opacity: 1, duration: .5, stagger: .06, ease: 'power2.inOut' }, '<.2'),
+      (tl, L) => tl.to([hot.dot, cold.dot, hot.trail, cold.trail], { opacity: 1, duration: .2 }, L)
+        .to(hot.dot, { motionPath: { path: hot.trail, align: hot.trail }, duration: 3.0, ease: 'none' }, '<')
+        .to(hot.trail, { strokeDashoffset: 0, duration: 3.0, ease: 'none' }, '<')
+        .to(cold.dot, { motionPath: { path: cold.trail, align: cold.trail }, duration: 3.35, ease: 'none' }, '<')
+        .to(cold.trail, { strokeDashoffset: 0, duration: 3.35, ease: 'none' }, '<'),
+      (tl, L) => tl.to(arbRect, { stroke: '#c4410f', strokeWidth: 4, duration: .25 }, L)
+        .to(out, { opacity: 1, scale: 1, ease: 'back.out(2)' }, '<').to(cap, { opacity: 1, y: 0 }, '<.2'),
+      (tl, L) => tl.to(cap, { opacity: 0, y: -16, duration: .35 }, L)
+        .to([lanes, ...boxes, ...bits, ...wires, hot.trail, cold.trail, hot.dot, cold.dot, src, cLabel], { opacity: .35, duration: .5 }, '<')
+        .to(terms, { opacity: 1, y: 0, stagger: .22 }, '<.1').to(eqn, { opacity: 1, y: 0 }),
+    ],
+  };
+};
+
+// ---------- 8 · logistic regression finds the boundary ----------
+B.lr = (S, svg) => {
+  const cx = 575, cy = 565, th = 22 * Math.PI / 180, sn = Math.sin(th), cs = Math.cos(th);
+  const clip = el('clipPath', { id: 'lrclip' }, el('defs', {}, svg));
+  el('rect', { x: 110, y: 250, width: 930, height: 630, rx: 6 }, clip);
+  el('rect', { x: 110, y: 250, width: 930, height: 630, rx: 6, fill: 'rgba(255,255,255,.55)', stroke: 'var(--line)', 'stroke-width': 2 }, svg);
+  const leg = el('g', {}, svg);
+  el('circle', { cx: 130, cy: 228, r: 9, fill: 'var(--hot)' }, leg); tx(leg, 148, 236, 'respuesta 0');
+  el('circle', { cx: 330, cy: 228, r: 9, fill: 'var(--cold)' }, leg); tx(leg, 348, 236, 'respuesta 1');
+  const half = el('g', { 'clip-path': 'url(#lrclip)' }, svg), rot = el('g', {}, half);
+  el('rect', { x: cx - 1200, y: cy, width: 2400, height: 1200, fill: 'rgba(29,91,181,.07)' }, rot);
+  el('line', { x1: cx - 1200, y1: cy, x2: cx + 1200, y2: cy, stroke: 'var(--ink)', 'stroke-width': 4, 'stroke-dasharray': '14 10' }, rot);
+  const r = rng(5), pts = [];
+  while (pts.length < 70) {
+    const x = 140 + r() * 870, y = 280 + r() * 570, d = (x - cx) * -sn + (y - cy) * cs;
+    if (Math.abs(d) < 30) continue;
+    pts.push(el('circle', { cx: x, cy: y, r: 11, fill: d > 0 ? 'var(--cold)' : 'var(--hot)' }, svg));
+  }
+  const news = [];
+  for (const [x, y] of [[260, 330], [420, 760], [700, 330], [880, 760], [560, 470], [620, 680], [950, 520], [200, 600]]) {
+    const d = (x - cx) * -sn + (y - cy) * cs;
+    news.push({ c: el('circle', { cx: x, cy: y, r: 16, fill: 'var(--slide-bg)', stroke: 'var(--ink)', 'stroke-width': 3 }, svg), col: d > 0 ? '#1d5bb5' : '#c4410f' });
+  }
+  gsap.set(pts, { opacity: 0, scale: 0, transformOrigin: '50% 50%' });
+  gsap.set(rot, { rotation: -45, svgOrigin: `${cx} ${cy}` });
+  gsap.set(half, { opacity: 0 });
+  gsap.set(news.map((n) => n.c), { opacity: 0, scale: 0, transformOrigin: '50% 50%' });
+  return {
+    steps: [
+      (tl, L) => tl.to(pts, { opacity: 1, scale: 1, duration: .35, stagger: { each: .015, from: 'random' }, ease: 'back.out(2)' }, L),
+      (tl, L) => tl.to(half, { opacity: 1, duration: .3 }, L).to(rot, { rotation: 22, duration: 2.2, ease: 'power2.inOut' }),
+      (tl, L) => tl.to(news.map((n) => n.c), { opacity: 1, scale: 1, stagger: .08, ease: 'back.out(2)' }, L)
+        .to(news.map((n) => n.c), { fill: (i) => news[i].col, stroke: (i) => news[i].col, stagger: .12, duration: .3 }, '+=.2'),
+    ],
+  };
+};
+
+// ---------- 10 · XOR of three races ----------
+B.xor = (S, svg) => {
+  const ys = [400, 540, 680], bitv = [1, 0, 1];
+  const C = el('g', {}, svg);
+  el('rect', { x: 100, y: 490, width: 120, height: 100, rx: 6, fill: 'var(--box)', stroke: 'var(--box-stroke)', 'stroke-width': 2 }, C);
+  tx(C, 160, 553, 'C', { 'text-anchor': 'middle', fill: 'var(--ink)', 'font-size': 40, 'font-weight': 600 });
+  const fans = ys.map((y) => drawable(el('path', { d: `M220,540 C255,540 255,${y} 290,${y}`, fill: 'none', stroke: '#8a857b', 'stroke-width': 4 }, svg)));
+  const lanes = [], races = [], outs = [], links = [];
+  ys.forEach((y, i) => {
+    const g = el('g', {}, svg);
+    el('rect', { x: 290, y: y - 50, width: 880, height: 100, rx: 6, fill: 'var(--box)', stroke: 'var(--box-stroke)', 'stroke-width': 2 }, g);
+    tx(g, 312, y + 8, `Arbiter ${i + 1}`, { 'font-size': 22 });
+    for (const dy of [-20, 20]) el('line', { x1: 470, y1: y + dy, x2: 1140, y2: y + dy, stroke: 'var(--line)', 'stroke-width': 5, 'stroke-linecap': 'round' }, g);
+    lanes.push(g);
+    const a = el('circle', { cx: 470, cy: y - 20, r: 11, fill: 'var(--hot)' }, svg), b = el('circle', { cx: 470, cy: y + 20, r: 11, fill: 'var(--cold)' }, svg);
+    races.push({ a, b, aFirst: bitv[i] === 1 });
+    outs.push(tx(svg, 1205, y + 18, bitv[i], { fill: 'var(--ink)', 'font-size': 52, 'font-weight': 700 }));
+    links.push(drawable(el('path', { d: `M1250,${y} C1330,${y} 1330,540 1400,540`, fill: 'none', stroke: '#8a857b', 'stroke-width': 4 }, svg)));
+  });
+  const gate = el('g', {}, svg);
+  const gc = el('circle', { cx: 1460, cy: 540, r: 60, fill: 'var(--box)', stroke: 'var(--box-stroke)', 'stroke-width': 3 }, gate);
+  tx(gate, 1460, 562, '⊕', { 'text-anchor': 'middle', fill: 'var(--ink)', 'font-size': 64 });
+  const outLine = drawable(el('path', { d: 'M1520,540 L1610,540', stroke: 'var(--cold)', 'stroke-width': 5, fill: 'none' }, svg));
+  const res = tx(svg, 1630, 572, '0', { fill: 'var(--cold)', 'font-size': 96, 'font-weight': 700 });
+  const eqx = tx(svg, 1460, 680, '1 ⊕ 0 ⊕ 1 = 0', { 'text-anchor': 'middle', fill: 'var(--ink)', 'font-size': 34 });
+  gsap.set([C, ...lanes], { opacity: 0, y: 20 });
+  gsap.set(races.flatMap((r) => [r.a, r.b]), { opacity: 0 });
+  gsap.set(outs, { opacity: 0, scale: .4, transformOrigin: '50% 50%' });
+  gsap.set([gate, res, eqx], { opacity: 0 });
+  return {
+    steps: [
+      (tl, L) => tl.to(C, { opacity: 1, y: 0 }, L).to(fans, { strokeDashoffset: 0, opacity: 1, duration: .5, stagger: .1 }).to(lanes, { opacity: 1, y: 0, stagger: .12 }, '<.1'),
+      (tl, L) => {
+        tl.to(races.flatMap((r) => [r.a, r.b]), { opacity: 1, duration: .15 }, L);
+        races.forEach((r, i) => {
+          const [f, s] = r.aFirst ? [r.a, r.b] : [r.b, r.a];
+          tl.to(f, { attr: { cx: 1140 }, duration: 1.5 + i * .1, ease: 'none' }, L + '+=.15')
+            .to(s, { attr: { cx: 1140 }, duration: 1.8 + i * .1, ease: 'none' }, L + '+=.15')
+            .to(outs[i], { opacity: 1, scale: 1, ease: 'back.out(2)', duration: .4 }, '>-.05');
+        });
+      },
+      (tl, L) => tl.to(links, { strokeDashoffset: 0, opacity: 1, duration: .6, stagger: .1 }, L).to(gate, { opacity: 1 }, '<.3')
+        .to(gc, { stroke: '#1d5bb5', strokeWidth: 5, duration: .3 }).to(outLine, { strokeDashoffset: 0, opacity: 1, duration: .3 })
+        .fromTo(res, { opacity: 0, scale: .4, transformOrigin: '0% 50%' }, { opacity: 1, scale: 1, ease: 'back.out(2)' }).to(eqx, { opacity: 1 }, '<.2'),
+    ],
+  };
+};
+
+// ---------- 11 · XOR training time, log scale ----------
+B.xortable = (S, svg) => {
+  const X = (s) => 360 + (Math.log10(s) - 1) / 5 * 1150;
+  const ticks = [[10, '10 s'], [60, '1 min'], [3600, '1 h'], [86400, '1 día'], [864000, '10 días']];
+  const grid = el('g', {}, svg);
+  ticks.forEach(([s, l]) => {
+    el('line', { x1: X(s), y1: 320, x2: X(s), y2: 750, stroke: 'var(--line)', 'stroke-width': 2, 'stroke-dasharray': '4 8' }, grid);
+    tx(grid, X(s), 790, l, { 'text-anchor': 'middle' });
+  });
+  const groups = [
+    ['64 etapas', 320, [['4 XOR', 222, '3 min 42 s · 12.000 CRP'], ['5 XOR', 7680, '2 h 08 min · 80.000 CRP'], ['6 XOR', 111660, '31 h 01 min · 200.000 CRP']]],
+    ['128 etapas', 560, [['4 XOR', 10320, '2 h 52 min · 24.000 CRP'], ['5 XOR', 59760, '16 h 36 min · 500.000 CRP'], ['6 XOR', null, 'no se consiguió']]],
+  ];
+  const parts = groups.map(([name, y0, rows]) => {
+    const g = el('g', {}, svg), bars = [], labels = [];
+    tx(g, 96, y0, name, { fill: 'var(--ink)', 'font-size': 26, 'font-weight': 600 });
+    rows.forEach(([k, s, lab], i) => {
+      const y = y0 + 40 + i * 60;
+      tx(g, 96, y + 8, k, { 'font-size': 24 });
+      const w = (s ? X(s) : X(1e6)) - 360;
+      const bar = el('rect', { x: 360, y: y - 18, width: w, height: 36, rx: 6, fill: s ? 'var(--cold)' : 'none', stroke: s ? 'none' : 'var(--cold)', 'stroke-width': 2, 'stroke-dasharray': s ? '' : '8 6', opacity: s ? 1 : .7 }, svg);
+      bars.push(bar);
+      labels.push(tx(svg, 360 + w + 16, y + 8, lab, { fill: s ? 'var(--ink)' : 'var(--cold)', 'font-size': 24 }));
+    });
+    gsap.set(g, { opacity: 0 }); gsap.set(bars, { scaleX: 0, transformOrigin: '0% 50%' }); gsap.set(labels, { opacity: 0, x: -10 });
+    return (tl, L) => tl.to(g, { opacity: 1 }, L).to(bars, { scaleX: 1, duration: 1, stagger: .2, ease: 'power3.out' }, '<').to(labels, { opacity: 1, x: 0, stagger: .2 }, '<.5');
+  });
+  gsap.set(grid, { opacity: 0 });
+  const say = S.querySelector('.say');
+  gsap.set(say, { opacity: 0, y: 24 });
+  return { steps: [(tl, L) => { tl.to(grid, { opacity: 1 }, L); parts[0](tl, L); parts[1](tl, L + '+=.8'); tl.to(say, { opacity: 1, y: 0 }, L + '+=2'); }] };
+};
+
+// ---------- 12 · Lightweight + Feed-Forward ----------
+B.lwff = (S, svg) => {
+  const lw = el('g', {}, svg), ff = el('g', {}, svg);
+  el('rect', { x: 110, y: 380, width: 80, height: 160, rx: 6, fill: 'var(--box)', stroke: 'var(--box-stroke)', 'stroke-width': 2 }, lw);
+  tx(lw, 150, 472, 'C', { 'text-anchor': 'middle', fill: 'var(--ink)', 'font-size': 36, 'font-weight': 600 });
+  el('rect', { x: 300, y: 370, width: 170, height: 180, rx: 6, fill: 'none', stroke: 'var(--box-stroke)', 'stroke-width': 2, 'stroke-dasharray': '6 6' }, lw);
+  tx(lw, 385, 352, 'mezcla del reto', { 'text-anchor': 'middle', fill: 'var(--cold)', 'font-size': 22 });
+  const perm = [3, 0, 5, 1, 4, 2], mix = [];
+  for (let i = 0; i < 6; i++) {
+    const y = 400 + i * 24;
+    el('line', { x1: 190, y1: y, x2: 300, y2: y, stroke: '#8a857b', 'stroke-width': 3 }, lw);
+    mix.push(drawable(el('path', { d: `M300,${y} C385,${y} 385,${400 + perm[i] * 24} 470,${400 + perm[i] * 24}`, fill: 'none', stroke: 'var(--cold)', 'stroke-width': 3 }, svg)));
+  }
+  const by = [310, 425, 540];
+  by.forEach((y, i) => {
+    el('path', { d: `M470,460 C515,460 515,${y + 35} 560,${y + 35}`, fill: 'none', stroke: '#8a857b', 'stroke-width': 4 }, lw);
+    el('rect', { x: 560, y, width: 200, height: 70, rx: 6, fill: 'var(--box)', stroke: 'var(--box-stroke)', 'stroke-width': 2 }, lw);
+    tx(lw, 660, y + 43, `Arbiter ${i + 1}`, { 'text-anchor': 'middle', 'font-size': 22 });
+    el('path', { d: `M760,${y + 35} C790,${y + 35} 790,460 814,460`, fill: 'none', stroke: '#8a857b', 'stroke-width': 4 }, lw);
+  });
+  el('circle', { cx: 850, cy: 460, r: 36, fill: 'var(--box)', stroke: 'var(--box-stroke)', 'stroke-width': 2 }, lw);
+  tx(lw, 850, 476, '⊕', { 'text-anchor': 'middle', fill: 'var(--ink)', 'font-size': 44 });
+  tx(lw, 900, 472, 'R', { fill: 'var(--ink)', 'font-size': 32, 'font-weight': 600 });
+  // feed-forward
+  for (const y of [430, 500]) el('line', { x1: 1010, y1: y, x2: 1700, y2: y, stroke: 'var(--line)', 'stroke-width': 6, 'stroke-linecap': 'round' }, ff);
+  const st = [1040, 1155, 1270, 1385, 1500, 1615].map((x) => el('rect', { x, y: 410, width: 60, height: 110, rx: 6, fill: 'var(--box)', stroke: 'var(--box-stroke)', 'stroke-width': 2 }, ff));
+  el('line', { x1: 1140, y1: 430, x2: 1140, y2: 360, stroke: '#8a857b', 'stroke-width': 3 }, ff);
+  const mid = el('rect', { x: 1080, y: 300, width: 120, height: 60, rx: 6, fill: 'var(--box)', stroke: 'var(--box-stroke)', 'stroke-width': 2 }, ff);
+  tx(ff, 1140, 338, 'árbitro', { 'text-anchor': 'middle', 'font-size': 20 });
+  el('rect', { x: 1720, y: 400, width: 80, height: 130, rx: 6, fill: 'var(--box)', stroke: 'var(--box-stroke)', 'stroke-width': 2 }, ff);
+  tx(ff, 1760, 476, 'R', { 'text-anchor': 'middle', fill: 'var(--ink)', 'font-size': 32, 'font-weight': 600 });
+  const feed = drawable(el('path', { d: 'M1200,330 C1380,290 1510,300 1530,405', fill: 'none', stroke: 'var(--cold)', 'stroke-width': 4, 'stroke-dasharray': '1' }, svg));
+  const feedLab = tx(svg, 1390, 285, 'su bit decide esta etapa', { 'text-anchor': 'middle', fill: 'var(--cold)', 'font-size': 22 });
+  const a = el('circle', { cx: 1010, cy: 430, r: 11, fill: 'var(--hot)' }, svg), b = el('circle', { cx: 1010, cy: 500, r: 11, fill: 'var(--cold)' }, svg);
+  const pulse = el('circle', { r: 9, fill: 'var(--cold)' }, svg);
+  gsap.set([lw, ff], { opacity: 0, y: 20 });
+  gsap.set([a, b, pulse, feedLab], { opacity: 0 });
+  return {
+    steps: [
+      (tl, L) => tl.to(lw, { opacity: 1, y: 0 }, L).to(mix, { strokeDashoffset: 0, opacity: 1, duration: .8, stagger: .08 }, '<.3'),
+      (tl, L) => tl.to(ff, { opacity: 1, y: 0 }, L).to([a, b], { opacity: 1, duration: .15 })
+        .to([a, b], { attr: { cx: 1140 }, duration: .9, ease: 'none' })
+        .to(mid, { stroke: '#1d5bb5', strokeWidth: 4, duration: .2 })
+        .to(feed, { strokeDashoffset: 0, opacity: 1, duration: .7 }).to(pulse, { opacity: 1, duration: .1 }, '<')
+        .to(pulse, { motionPath: { path: feed, align: feed, alignOrigin: [.5, .5] }, duration: .7, ease: 'power1.inOut' }, '<')
+        .to(feedLab, { opacity: 1 }, '<.3').to(st[4], { stroke: '#1d5bb5', strokeWidth: 4, duration: .2 })
+        .to([a, b], { attr: { cx: 1700 }, duration: 1.1, ease: 'none' }),
+    ],
+  };
+};
+
+// ---------- 13 · ring oscillators: sort by speed ----------
+B.ro = (S, svg) => {
+  const r = rng(9), rings = [], X0 = 260, DX = 200;
+  for (let i = 0; i < 8; i++) {
+    const f = 180 + Math.round(r() * 40), x = X0 + i * DX, g = el('g', {}, svg);
+    el('circle', { cx: x, cy: 470, r: 44, fill: 'none', stroke: 'var(--box-stroke)', 'stroke-width': 4 }, g);
+    const dot = el('circle', { cx: x, cy: 426, r: 11, fill: 'var(--cold)' }, g);
+    tx(g, x, 560, f, { 'text-anchor': 'middle', fill: 'var(--ink)', 'font-size': 26 });
+    rings.push({ g, dot, f, x });
+  }
+  const unit = tx(svg, X0 - 44, 610, 'frecuencia (MHz)', { 'font-size': 20 });
+  const order = [...rings].sort((p, q) => q.f - p.f);
+  const sortLab = tx(svg, X0 - 44, 370, 'más rápido  →  más lento', { fill: 'var(--cold)', 'font-size': 24 });
+  rings.forEach((g) => gsap.set(g.dot, { svgOrigin: `${g.x} 470` }));
+  gsap.set([...rings.map((g) => g.g), unit], { opacity: 0, y: 20 }); gsap.set(sortLab, { opacity: 0 });
+  return {
+    steps: [
+      (tl, L) => {
+        tl.to([...rings.map((g) => g.g), unit], { opacity: 1, y: 0, stagger: .05 }, L);
+        rings.forEach((g) => tl.to(g.dot, { rotation: 360 * 3 * g.f / 200, duration: 2.6, ease: 'power1.inOut' }, L + '+=.3'));
+      },
+      (tl, L) => {
+        tl.to(sortLab, { opacity: 1 }, L);
+        order.forEach((g, i) => tl.to(g.g, { x: X0 + i * DX - g.x, duration: .9, ease: 'power2.inOut' }, L));
+      },
+      null,
+    ],
+  };
+};
+
+// ---------- 13b · summary: cost to break each variant ----------
+B.rosum = (S, svg) => {
+  const X0 = 560, X = (v) => X0 + (Math.log10(v) - 3) / 3.2 * 1000;
+  const rows = [['Arbiter 64', 2555], ['XOR 5 × 64', 80000], ['Feed-Forward 64 *', 50000], ['Lightweight 5 × 128', 1000000], ['Ring Osc. 1.024', 83941]].map(([name, v], i) => {
+    const y = 350 + i * 95, g = el('g', {}, svg);
+    tx(g, 96, y + 10, name, { fill: 'var(--ink)', 'font-size': 30 });
+    const bar = el('rect', { x: X0, y: y - 22, width: X(v) - X0, height: 44, rx: 6, fill: 'var(--cold)' }, svg);
+    const v2 = tx(svg, X(v) + 16, y + 10, `${fmt(v)} ✓`, { fill: 'var(--ok)', 'font-size': 30 });
+    gsap.set(g, { opacity: 0 }); gsap.set(bar, { scaleX: 0, transformOrigin: '0% 50%' }); gsap.set(v2, { opacity: 0 });
+    return [g, bar, v2];
+  });
+  const sub = tx(svg, 96, 820, '* Feed-Forward: 50.000 CRP → 97,7–99,5 % (mejor de 40 intentos)', { 'font-size': 22 });
+  gsap.set(sub, { opacity: 0 });
+  return {
+    steps: [
+      (tl, L) => { rows.forEach(([g, bar, v], i) => tl.to(g, { opacity: 1 }, L + '+=' + i * .15).to(bar, { scaleX: 1, duration: .8 }, '<').to(v, { opacity: 1 }, '<.5')); tl.to(sub, { opacity: 1 }); },
+    ],
+  };
+};
+
+// ---------- 14 · timeline after 2013 ----------
+B.after = (S, svg) => {
+  const X = (y) => 160 + (y - 2010) / 15 * 1600, AX = 520;
+  const axis = drawable(el('path', { d: `M120,${AX} L1800,${AX}`, stroke: 'var(--box-stroke)', 'stroke-width': 4, fill: 'none' }, svg));
+  const ev = [
+    [2010, 'b1', 'Modelado de PUF', 'Rührmair et al. [2]', 'hot', 0], [2013, 'a1', 'Este artículo', 'silicio + 5 familias [1]', 'hot', 0],
+    [2015, 'b2', 'Fiabilidad + CMA-ES', 'Becker [3]', 'hot', 1], [2016, 'a2', 'Lockdown', 'limitar CRP [10]', 'ok', 1],
+    [2016, 'b1', 'Bistable Ring cae', 'Ganji et al. [9]', 'hot', 1], [2019, 'a1', 'Interpose PUF', 'Nguyen et al. [5]', 'ok', 2],
+    [2019, 'b2', 'Lightweight, otra vez', 'Wisiol et al. [7]', 'hot', 2], [2020, 'b1', 'Splitting Interpose', 'Wisiol et al. [6]', 'hot', 2],
+    [2022, 'a2', 'Redes neuronales', 'Wisiol et al. [4]', 'hot', 2], [2025, 'b1', 'MPUF modelada', 'Wang et al. [8]', 'hot', 2],
+  ];
+  const tiers = { a1: 420, a2: 320, b1: 600, b2: 700 };
+  const groups = [[], [], []];
+  ev.forEach(([yr, tier, t1, t2, c, step]) => {
+    const x = X(yr) + ({ '2016a2': -16, '2016b1': 16, '2019a1': -16, '2019b2': 16 }[yr + tier] || 0), y = tiers[tier], g = el('g', {}, svg), up = y < AX, anchor = yr === 2025 ? 'end' : yr === 2010 ? 'start' : 'middle';
+    const tx0 = yr === 2025 ? x + 20 : yr === 2010 ? x - 20 : x;
+    el('line', { x1: x, y1: AX, x2: x, y2: up ? y + 18 : y - 46, stroke: `var(--${c})`, 'stroke-width': 2, opacity: .6 }, g);
+    el('circle', { cx: x, cy: AX, r: yr === 2013 ? 14 : 9, fill: `var(--${c})` }, g);
+    tx(g, tx0, up ? y - 34 : y - 10, yr, { 'text-anchor': anchor, fill: `var(--${c})`, 'font-size': 20 });
+    tx(g, tx0, up ? y - 6 : y + 20, t1, { 'text-anchor': anchor, fill: 'var(--ink)', 'font-size': 24, 'font-weight': 600, style: SANS });
+    tx(g, tx0, up ? y + 14 : y + 44, t2, { 'text-anchor': anchor, 'font-size': 18 });
+    gsap.set(g, { opacity: 0, y: up ? -14 : 14 });
+    groups[step].push(g);
+  });
+  return {
+    steps: [
+      (tl, L) => tl.to(axis, { strokeDashoffset: 0, opacity: 1, duration: 1 }, L).to(groups[0], { opacity: 1, y: 0, stagger: .2 }, '<.4'),
+      (tl, L) => tl.to(groups[1], { opacity: 1, y: 0, stagger: .2 }, L),
+      (tl, L) => tl.to(groups[2], { opacity: 1, y: 0, stagger: .2 }, L),
+    ],
+  };
+};
+
+// ---------- 15 · demo code + flow ----------
+B.demointro = (S, svg) => {
+  const lines = [
+    ['c', '# 1 · Simular un chip'], ['', 'puf = <span class="f">ArbiterPUF</span>(bits=<span class="n">64</span>)'],
+    ['', 'C = <span class="f">retos_aleatorios</span>(<span class="n">26_000</span>)'], ['', 'R = puf.<span class="f">responde</span>(C)'],
+    ['c', '# 2 · Entrenar con 21.000 CRP'], ['', 'X = <span class="f">transformar</span>(C)   <span class="c"># Φ(C)</span>'],
+    ['', 'modelo = <span class="f">LogisticRegression</span>()'], ['', 'modelo.<span class="f">fit</span>(X[:<span class="n">21_000</span>], R[:<span class="n">21_000</span>])'],
+    ['c', '# 3 · Probar con 5.000 retos nuevos'], ['', 'modelo.<span class="f">score</span>(X[<span class="n">21_000</span>:], R[<span class="n">21_000</span>:])'],
+  ];
+  const code = S.querySelector('.code');
+  code.innerHTML = lines.map(([c, s]) => `<div${c ? ' class="c"' : ''}>${s}</div>`).join('');
+  const ls = [...code.children];
+  const flow = [['chip simulado', '64 etapas · pesos aleatorios'], ['21.000 CRP', 'entrenan el modelo'], ['retos nuevos', 'miden el acierto']].map(([a, b], i) => {
+    const y = 260 + i * 125, g = el('g', {}, svg);
+    el('rect', { x: 1180, y, width: 644, height: 95, rx: 6, fill: 'var(--box)', stroke: 'var(--vio)', 'stroke-width': 2 }, g);
+    tx(g, 1210, y + 42, a, { fill: 'var(--ink)', 'font-size': 28, 'font-weight': 600 });
+    tx(g, 1210, y + 75, b, { 'font-size': 20 });
+    if (i) el('path', { d: `M1500,${y - 28} L1500,${y - 4}`, stroke: 'var(--vio)', 'stroke-width': 3 }, g);
+    gsap.set(g, { opacity: 0, x: 30 });
+    return g;
+  });
+  gsap.set(ls, { opacity: 0, x: -14 });
+  const grp = [[0, 4], [4, 8], [8, 10]];
+  return { steps: grp.map(([a, b], k) => (tl, L) => tl.to(ls.slice(a, b), { opacity: 1, x: 0, stagger: .12, duration: .4 }, L).to(flow[k], { opacity: 1, x: 0 }, L)) };
+};
+
+// ---------- 16 · live attack in the browser ----------
+B.live = (S) => {
+  const st = { n: 21000, noise: 0, seed: 1, busy: false };
+  const acc = S.querySelector('.acc'), it = S.querySelector('.it'), spark = S.querySelector('.spark'), grid = S.querySelector('.grid200'), cid = S.querySelector('.chipid');
+  const btns = [...S.querySelectorAll('.btn')];
+  const cells = Array.from({ length: 200 }, () => grid.appendChild(document.createElement('i')));
+  for (const [y, l] of [[0, '100 %'], [150, '75 %'], [300, '50 %']]) {
+    el('line', { x1: 0, y1: y, x2: 460, y2: y, stroke: 'var(--line)', 'stroke-width': 2, 'stroke-dasharray': '4 6' }, spark);
+    tx(spark, 0, y - 8, l, { 'font-size': 18 });
+  }
+  const line = el('polyline', { fill: 'none', stroke: 'var(--vio)', 'stroke-width': 4, 'stroke-linejoin': 'round', points: '' }, spark);
+  const K = 65, TEST = 2000, EPOCHS = 240, PER = 3;
+  const gauss = (r) => Math.sqrt(-2 * Math.log(r() + 1e-12)) * Math.cos(2 * Math.PI * r());
+  const feats = (r, m) => {
+    const X = new Float32Array(m * K), c = new Uint8Array(64);
+    for (let s = 0; s < m; s++) {
+      for (let j = 0; j < 64; j++) c[j] = r() < .5 ? 1 : 0;
+      const o = s * K; let p = 1; X[o + 64] = 1;
+      for (let j = 63; j >= 0; j--) { p *= 1 - 2 * c[j]; X[o + j] = p; }
+    }
+    return X;
+  };
+  const label = (w, X, m, noise, r) => {
+    const y = new Float32Array(m);
+    for (let s = 0; s < m; s++) {
+      let d = 0; const o = s * K;
+      for (let j = 0; j < K; j++) d += w[j] * X[o + j];
+      let t = d > 0 ? 1 : 0;
+      if (noise && r() < noise) t = 1 - t;
+      y[s] = t;
+    }
+    return y;
+  };
+  let chip;
+  const reset = () => { acc.textContent = '—'; line.setAttribute('points', ''); cells.forEach((c) => { c.className = ''; }); it.textContent = 'en 2.000 retos que nunca vio'; };
+  const newChip = () => { const r = rng(st.seed * 7919); chip = Float32Array.from({ length: K }, () => gauss(r)); cid.textContent = `chip simulado #${st.seed}`; reset(); };
+  newChip();
+  const run = (sync = false) => {
+    if (st.busy) return;
+    st.busy = true; btns.forEach((b) => { b.disabled = true; }); reset();
+    const r = rng(st.seed * 31 + st.n + Math.round(st.noise * 100));
+    const n = st.n, Xtr = feats(r, n), ytr = label(chip, Xtr, n, st.noise, r), Xte = feats(r, TEST), yte = label(chip, Xte, TEST, 0, r);
+    const w = new Float64Array(K), m = new Float64Array(K), v = new Float64Array(K), g = new Float64Array(K), pts = [];
+    let e = 0;
+    const epoch = () => {
+      g.fill(0);
+      for (let s = 0; s < n; s++) {
+        const o = s * K; let d = 0;
+        for (let j = 0; j < K; j++) d += w[j] * Xtr[o + j];
+        const err = 1 / (1 + Math.exp(-d)) - ytr[s];
+        for (let j = 0; j < K; j++) g[j] += err * Xtr[o + j];
+      }
+      e++;
+      for (let j = 0; j < K; j++) {
+        const gj = g[j] / n;
+        m[j] = .9 * m[j] + .1 * gj; v[j] = .999 * v[j] + .001 * gj * gj;
+        w[j] -= .08 * (m[j] / (1 - .9 ** e)) / (Math.sqrt(v[j] / (1 - .999 ** e)) + 1e-8);
+      }
+    };
+    const score = () => {
+      let ok = 0;
+      for (let s = 0; s < TEST; s++) {
+        const o = s * K; let d = 0;
+        for (let j = 0; j < K; j++) d += w[j] * Xte[o + j];
+        const good = (d > 0 ? 1 : 0) === yte[s];
+        if (s < 200) cells[s].className = good ? 'g' : 'r';
+        ok += good;
+      }
+      return ok / TEST;
+    };
+    const paint = (a) => {
+      pts.push(`${(pts.length / (EPOCHS / PER)) * 460},${300 - (a - .5) / .5 * 300}`);
+      line.setAttribute('points', pts.join(' '));
+      acc.textContent = fmt(a * 100, 1) + ' %';
+      it.textContent = `época ${e} · ${fmt(n)} CRP · ruido ${Math.round(st.noise * 100)} %`;
+    };
+    const done = () => { st.busy = false; btns.forEach((b) => { b.disabled = false; }); window.deck && (window.deck.liveAcc = acc.textContent); };
+    if (sync) { while (e < EPOCHS) { for (let i = 0; i < PER; i++) epoch(); paint(score()); } done(); return; }
+    const frame = () => {
+      for (let i = 0; i < PER && e < EPOCHS; i++) epoch();
+      paint(score());
+      if (e < EPOCHS) requestAnimationFrame(frame); else done();
+    };
+    requestAnimationFrame(frame);
+  };
+  S.querySelector('.ctrl').addEventListener('click', (ev) => {
+    ev.stopPropagation();
+    const b = ev.target.closest('.btn'); if (!b || b.disabled) return;
+    b.blur();
+    const row = b.closest('[data-k]');
+    if (row) { row.querySelectorAll('.btn').forEach((x) => x.classList.toggle('on', x === b)); st[row.dataset.k] = +b.dataset.v; reset(); return; }
+    if (b.dataset.act === 'run') run();
+    if (b.dataset.act === 'chip') { st.seed++; newChip(); }
+  });
+  if (PDF) run(true);
+  return {};
+};
+
+// ---------- 17 · learning curve from the group's runs ----------
+B.curve = (S, svg) => {
+  const data = [[250, 89.98], [1000, 96.62], [2555, 98.29], [5000, 98.84], [10000, 99.23], [21000, 99.56]];
+  const X = (v) => 200 + (Math.log10(v) - 2) / (Math.log10(21000) - 2) * 1060, Y = (a) => 820 - (a - 80) / 20 * 480;
+  const ax = el('g', {}, svg);
+  [80, 85, 90, 95, 100].forEach((a) => {
+    el('line', { x1: 200, y1: Y(a), x2: 1260, y2: Y(a), stroke: 'var(--line)', 'stroke-width': 2, 'stroke-dasharray': a === 80 ? '' : '4 8' }, ax);
+    tx(ax, 180, Y(a) + 8, `${a} %`, { 'text-anchor': 'end' });
+  });
+  data.forEach(([v]) => tx(ax, X(v), 856, fmt(v), { 'text-anchor': 'middle', 'font-size': 19 }));
+  tx(ax, 730, 900, 'CRP de entrenamiento (escala logarítmica)', { 'text-anchor': 'middle', 'font-size': 20 });
+  const path = drawable(el('path', { d: 'M' + data.map(([v, a]) => `${X(v)},${Y(a)}`).join(' L'), fill: 'none', stroke: 'var(--vio)', 'stroke-width': 5, 'stroke-linejoin': 'round' }, svg));
+  const dots = data.map(([v, a]) => el('circle', { cx: X(v), cy: Y(a), r: 9, fill: 'var(--vio)' }, svg));
+  const l0 = tx(svg, X(250) + 18, Y(89.98) + 8, '90,0 %', { fill: 'var(--vio)', 'font-size': 22 });
+  const l1 = tx(svg, X(21000), Y(99.56) - 22, '99,6 %', { 'text-anchor': 'middle', fill: 'var(--vio)', 'font-size': 24, 'font-weight': 600 });
+  const pX = X(2555), pY = Y(99);
+  const mark = el('g', {}, svg);
+  el('line', { x1: pX, y1: 820, x2: pX, y2: pY, stroke: 'var(--hot)', 'stroke-width': 2, 'stroke-dasharray': '6 6' }, mark);
+  el('rect', { x: pX - 11, y: pY - 11, width: 22, height: 22, fill: 'var(--hot)', transform: `rotate(45 ${pX} ${pY})` }, mark);
+  tx(mark, pX - 20, pY - 22, 'artículo: 99 %', { 'text-anchor': 'end', fill: 'var(--hot)', 'font-size': 22 });
+  tx(mark, pX + 20, Y(98.29) + 36, 'demo: 98,3 %', { fill: 'var(--vio)', 'font-size': 22 });
+  gsap.set(ax, { opacity: 0 }); gsap.set(dots, { opacity: 0, scale: 0, transformOrigin: '50% 50%' }); gsap.set([l0, l1, mark], { opacity: 0 });
+  return {
+    steps: [
+      (tl, L) => tl.to(ax, { opacity: 1 }, L).to(path, { strokeDashoffset: 0, opacity: 1, duration: 1.6, ease: 'power1.inOut' }, '<.2')
+        .to(dots, { opacity: 1, scale: 1, stagger: .18, duration: .3 }, '<.1').to([l0, l1], { opacity: 1 }),
+      (tl, L) => tl.to(mark, { opacity: 1 }, L),
+    ],
+  };
+};
+
+// ---------- 18 · silicon results ----------
+B.silicon = (S, svg) => {
+  const cols = ['var(--muted)', 'var(--cold)', 'var(--ok)'], names = ['simulación', 'FPGA', 'ASIC'];
+  const panels = [['Arbiter · 64 etapas', 200, 8000, [2555, 6500, 6500], 'ruido real: ×2,5 CRP'], ['5-XOR · 64 etapas', 1050, 100000, [80000, 78000, 78000], '≈ igual que en simulación']];
+  const extras = [];
+  const parts = panels.map(([title, x0, max, vals, note]) => {
+    const g = el('g', {}, svg), bars = [], labs = [];
+    tx(g, x0, 330, title, { fill: 'var(--ink)', 'font-size': 30, 'font-weight': 600, style: SANS });
+    el('line', { x1: x0 - 20, y1: 740, x2: x0 + 570, y2: 740, stroke: 'var(--box-stroke)', 'stroke-width': 2 }, g);
+    vals.forEach((v, i) => {
+      const h = v / max * 360, x = x0 + i * 200;
+      bars.push(el('rect', { x, y: 740 - h, width: 150, height: h, rx: 6, fill: cols[i], opacity: i ? 1 : .55 }, svg));
+      labs.push(tx(svg, x + 75, 740 - h - 14, fmt(v), { 'text-anchor': 'middle', fill: 'var(--ink)', 'font-size': 26 }));
+      tx(g, x + 75, 776, names[i], { 'text-anchor': 'middle' });
+    });
+    const nt = tx(svg, x0 + 375, 740 - vals[1] / max * 360 - 60, note, { 'text-anchor': 'middle', fill: 'var(--ok)', 'font-size': 22 });
+    extras.push(nt);
+    gsap.set(g, { opacity: 0 }); gsap.set(bars, { scaleY: 0, transformOrigin: '50% 100%' }); gsap.set(labs, { opacity: 0 });
+    return (tl, L) => tl.to(g, { opacity: 1 }, L).to(bars, { scaleY: 1, duration: .9, stagger: .15 }, '<').to(labs, { opacity: 1, stagger: .15 }, '<.5');
+  });
+  gsap.set(extras, { opacity: 0 });
+  return { steps: [...parts, (tl, L) => tl.to(extras, { opacity: 1, stagger: .15 }, L)] };
+};
+
+// ---------- 19 · noise ----------
+B.noise = (S, svg) => {
+  const X = (p) => 200 + p / 20 * 900, Y = (a) => 800 - (a - 92) / 8 * 440;
+  const ax = el('g', {}, svg);
+  [92, 94, 96, 98, 100].forEach((a) => {
+    el('line', { x1: 200, y1: Y(a), x2: 1100, y2: Y(a), stroke: 'var(--line)', 'stroke-width': 2, 'stroke-dasharray': a === 92 ? '' : '4 8' }, ax);
+    tx(ax, 180, Y(a) + 8, `${a} %`, { 'text-anchor': 'end' });
+  });
+  [0, 2, 5, 10, 20].forEach((p) => tx(ax, X(p), 836, `${p} %`, { 'text-anchor': 'middle' }));
+  tx(ax, 650, 880, 'respuestas de entrenamiento invertidas', { 'text-anchor': 'middle', 'font-size': 20 });
+  const series = (pts, color, lab, ly) => {
+    const p = drawable(el('path', { d: 'M' + pts.map(([x, a]) => `${X(x)},${Y(a)}`).join(' L'), fill: 'none', stroke: color, 'stroke-width': 5, 'stroke-linejoin': 'round' }, svg));
+    const ds = pts.map(([x, a]) => el('circle', { cx: X(x), cy: Y(a), r: 8, fill: color }, svg));
+    const lg = el('g', {}, svg);
+    el('line', { x1: 200, y1: ly, x2: 240, y2: ly, stroke: color, 'stroke-width': 5 }, lg);
+    tx(lg, 254, ly + 7, lab, { fill: 'var(--ink)', 'font-size': 21 });
+    const [lx, la] = pts.at(-1);
+    const end = tx(svg, X(lx) + 30, Y(la) + 8, fmt(la, 1) + ' %', { fill: color, 'font-size': 22, 'font-weight': 600 });
+    gsap.set(ds, { opacity: 0, scale: 0, transformOrigin: '50% 50%' }); gsap.set([lg, end], { opacity: 0 });
+    return (tl, L) => tl.to(lg, { opacity: 1 }, L).to(p, { strokeDashoffset: 0, opacity: 1, duration: 1.2 }, '<').to(ds, { opacity: 1, scale: 1, stagger: .15, duration: .3 }, '<.1').to(end, { opacity: 1 });
+  };
+  const demo = series([[0, 99.56], [2, 99.18], [5, 98.92], [10, 98.27], [20, 96.96]], 'var(--vio)', 'demo · Arbiter 64 · 21.000 CRP', 300);
+  const paper = series([[0, 99.78], [2, 97.34], [5, 95.69], [10, 93.75]], 'var(--hot)', 'artículo · 4-XOR 128 · 200.000 CRP (media)', 336);
+  const note = el('g', {}, svg);
+  el('circle', { cx: X(20), cy: Y(96.96), r: 22, fill: 'none', stroke: 'var(--ok)', 'stroke-width': 3 }, note);
+  tx(note, X(20) - 30, Y(96.96) + 60, '1 de cada 5 respuestas falsas → aún 97,0 %', { 'text-anchor': 'end', fill: 'var(--ok)', 'font-size': 22 });
+  gsap.set(ax, { opacity: 0 }); gsap.set(note, { opacity: 0 });
+  return { steps: [(tl, L) => { tl.to(ax, { opacity: 1 }, L); demo(tl, L); }, paper, (tl, L) => tl.to(note, { opacity: 1 }, L)] };
+};
+
+// ---------- 20 · reliability vs model accuracy ----------
+B.reliab = (S, svg) => {
+  const grid = (x0, bad, seed, big, sub, color) => {
+    const r = rng(seed), set = new Set();
+    while (set.size < bad) set.add(Math.floor(r() * 100));
+    const ds = [], reds = [];
+    for (let i = 0; i < 100; i++) {
+      const c = el('circle', { cx: x0 + 23 + (i % 10) * 46, cy: 373 + Math.floor(i / 10) * 46, r: 16, fill: 'var(--ok)', opacity: .85 }, svg);
+      ds.push(c); if (set.has(i)) reds.push(c);
+    }
+    const t1 = tx(svg, x0 + 500, 560, big, { fill: color, 'font-size': 92, 'font-weight': 800, style: SANS });
+    const t2 = tx(svg, x0 + 504, 610, sub, { 'font-size': 22 });
+    gsap.set(ds, { opacity: 0, scale: 0, transformOrigin: '50% 50%' }); gsap.set([t1, t2], { opacity: 0, x: -14 });
+    return (tl, L) => tl.to(ds, { opacity: .85, scale: 1, duration: .25, stagger: { each: .006, from: 'random' } }, L)
+      .to(reds, { fill: '#c22d2d', opacity: 1, scale: 1.15, duration: .3, stagger: .1 }).to([t1, t2], { opacity: 1, x: 0, stagger: .1 }, '<');
+  };
+  return { steps: [grid(150, 5, 21, '95 %', 'FPGA 95,1 % · ASIC 96,8 %', 'var(--ink)'), grid(1010, 1, 4, '> 99 %', 'acierto del ataque', 'var(--ok)')] };
+};
+
+// ---------- 4b · uses: stored key vs PUF ----------
+B.uses = (S, svg) => {
+  const side = (x0, puf) => {
+    const g = el('g', {}, svg);
+    el('rect', { x: x0, y: 360, width: 520, height: 260, rx: 6, fill: 'var(--box)', stroke: 'var(--box-stroke)', 'stroke-width': 3 }, g);
+    tx(g, x0 + 24, 400, puf ? 'chip con PUF' : 'chip normal', { fill: 'var(--ink)', 'font-size': 24 });
+    const mem = el('rect', { x: x0 + 40, y: 450, width: 300, height: 120, rx: 6, fill: '#eeeadf', stroke: puf ? 'var(--ok)' : 'var(--box-stroke)', 'stroke-width': 2 }, g);
+    tx(g, x0 + 60, 492, puf ? 'PUF' : 'EEPROM', { 'font-size': 22 });
+    const key = tx(g, x0 + 60, 540, puf ? '(vacía)' : 'clave 3F A9 7C …', { fill: puf ? 'var(--dim)' : 'var(--ink)', 'font-size': 26 });
+    const probe = el('g', {}, svg);
+    el('line', { x1: x0 + 560, y1: 330, x2: x0 + 640, y2: 250, stroke: 'var(--muted)', 'stroke-width': 6, 'stroke-linecap': 'round' }, probe);
+    el('circle', { cx: x0 + 560, cy: 330, r: 9, fill: 'var(--bad)' }, probe);
+    const res = tx(svg, x0, 660, puf ? '✓ no hay nada que leer: la clave se genera al encender' : '✗ la sonda lee la clave guardada', { fill: puf ? 'var(--ok)' : 'var(--bad)', 'font-size': 24 });
+    gsap.set(g, { opacity: 0, y: 20 }); gsap.set([probe, res], { opacity: 0 });
+    return { g, probe, res, key, mem, dx: -280, dy: 180 };
+  };
+  const a = side(120, false), b = side(1060, true);
+  return {
+    steps: [
+      (tl, L) => tl.to([a.g, b.g], { opacity: 1, y: 0, stagger: .15 }, L),
+      (tl, L) => {
+        for (const s of [a, b]) tl.to(s.probe, { opacity: 1, duration: .2 }, L).to(s.probe, { x: s.dx, y: s.dy, duration: .9, ease: 'power2.inOut' }, L + '+=.1');
+        tl.to(a.key, { fill: 'var(--bad)' }, L + '+=1').to(a.mem, { stroke: 'var(--bad)' }, '<').to([a.res, b.res], { opacity: 1 }, '<');
+      },
+    ],
+  };
+};
+
+// ---------- 10b · xorattack: error landscape with restarts ----------
+B.xorattack = (S, svg) => {
+  const gs = (u, m, s) => Math.exp(-((u - m) ** 2) / (2 * s * s));
+  const E = (u) => .9 - .45 * gs(u, .25, .06) - .4 * gs(u, .5, .05) - .78 * gs(u, .8, .07);
+  const X = (u) => 120 + u * 1180, Y = (u) => 830 - E(u) * 380;
+  const pts = []; for (let i = 0; i <= 200; i++) pts.push(`${X(i / 200).toFixed(1)},${Y(i / 200).toFixed(1)}`);
+  const curve = drawable(el('path', { d: 'M' + pts.join(' L'), fill: 'none', stroke: 'var(--cold)', 'stroke-width': 5, 'stroke-linejoin': 'round' }, svg));
+  const axl = tx(svg, 120, 440, 'error del modelo ↑', { 'font-size': 20 });
+  const ball = el('circle', { r: 18, fill: 'var(--ink)' }, svg);
+  const o = { u: .04 };
+  const place = () => { ball.setAttribute('cx', X(o.u)); ball.setAttribute('cy', Y(o.u) - 20); };
+  place();
+  const stuck = tx(svg, X(.25), Y(.25) + 50, 'atascado: mínimo local ✗', { 'text-anchor': 'middle', fill: 'var(--bad)', 'font-size': 22 });
+  const restart = tx(svg, X(.63), Y(.63) - 60, 'reinicio desde otro punto', { 'text-anchor': 'middle', fill: 'var(--muted)', 'font-size': 22 });
+  const best = tx(svg, X(.8), Y(.8) + 50, 'modelo correcto ✓', { 'text-anchor': 'middle', fill: 'var(--ok)', 'font-size': 22 });
+  gsap.set([ball, stuck, restart, best, axl], { opacity: 0 });
+  return {
+    steps: [
+      (tl, L) => { draw(tl, curve, L, { duration: 1.2 }); tl.to([axl, ball], { opacity: 1 }, L + '+=.6'); },
+      (tl, L) => tl.fromTo(o, { u: .04 }, { u: .25, duration: 1.4, ease: 'power2.inOut', onUpdate: place }, L).to(stuck, { opacity: 1 }),
+      (tl, L) => tl.to(ball, { opacity: 0, duration: .25 }, L).to(o, { u: .63, duration: .01, onUpdate: place })
+        .to([ball, restart], { opacity: 1, duration: .3 })
+        .to(o, { u: .8, duration: 1.1, ease: 'power2.inOut', onUpdate: place }).to(best, { opacity: 1 }),
+    ],
+  };
+};
+
+// ---------- 12b · evo: evolution strategies on a population of fake chips ----------
+B.evo = (S, svg) => {
+  const r = rng(21), T = [860, 520], n = 24, keep = 8;
+  const box = el('rect', { x: 96, y: 250, width: 1120, height: 640, rx: 6, fill: 'rgba(255,255,255,.55)', stroke: 'var(--line)', 'stroke-width': 2 }, svg);
+  const gl = tx(svg, 126, 296, 'cada punto = un chip falso (unos retardos)', { 'font-size': 20 });
+  const genT = tx(svg, 1186, 296, '', { 'text-anchor': 'end', fill: 'var(--cold)', 'font-size': 24, 'font-weight': 600 });
+  const star = el('path', { d: Array.from({ length: 10 }, (_, k) => { const a = -Math.PI / 2 + k * Math.PI / 5, R = k % 2 ? 11 : 26; return `${k ? 'L' : 'M'}${T[0] + R * Math.cos(a)},${T[1] + R * Math.sin(a)}`; }).join('') + 'Z', fill: 'var(--hot)' }, svg);
+  const starL = tx(svg, T[0] + 40, T[1] + 8, 'chip real', { fill: 'var(--hot)', 'font-size': 22 });
+  const gauss = () => Math.sqrt(-2 * Math.log(r() + 1e-9)) * Math.cos(2 * Math.PI * r());
+  const clamp = (p) => [Math.min(1180, Math.max(130, p[0])), Math.min(860, Math.max(320, p[1]))];
+  const d = (p) => Math.hypot(p[0] - T[0], p[1] - T[1]);
+  let pop = Array.from({ length: n }, () => [140 + r() * 1040, 330 + r() * 520]);
+  const gens = [pop];
+  for (const sg of [90, 65, 45, 32]) {
+    const ord = pop.map((p, i) => i).sort((a, b) => d(pop[a]) - d(pop[b]));
+    const next = pop.slice();
+    ord.slice(keep).forEach((i, k) => { const p = pop[ord[k % keep]]; next[i] = clamp([p[0] + gauss() * sg, p[1] + gauss() * sg]); });
+    gens.push(pop = next);
+  }
+  const top = (P) => new Set(P.map((p, i) => i).sort((a, b) => d(P[a]) - d(P[b])).slice(0, keep));
+  const dots = gens[0].map(([x, y]) => el('circle', { cx: x, cy: y, r: 12, fill: 'var(--muted)', 'fill-opacity': .85 }, svg));
+  svg.append(star, starL);
+  gsap.set(dots, { opacity: 0, scale: 0, transformOrigin: '50% 50%' }); gsap.set([box, gl, genT, star, starL], { opacity: 0 });
+  const color = (tl, P, pos) => { const t = top(P); dots.forEach((c, i) => tl.to(c, { fill: t.has(i) ? 'var(--ok)' : 'var(--dim)', duration: .35 }, pos)); };
+  const gc = { g: 0 };
+  const gen = (tl, g, pos) => {
+    tl.fromTo(gc, { g: g - 1 }, { g, duration: .01, immediateRender: false, onUpdate: () => { genT.textContent = gc.g < 1 ? '' : `generación ${Math.round(gc.g)}`; } }, pos);
+    dots.forEach((c, i) => tl.to(c, { attr: { cx: gens[g][i][0], cy: gens[g][i][1] }, duration: .8, ease: 'power2.inOut' }, pos + '+=.05'));
+    color(tl, gens[g], pos + '+=.9');
+  };
+  return {
+    steps: [
+      (tl, L) => tl.to([box, gl], { opacity: 1 }, L).to(dots, { opacity: 1, scale: 1, stagger: .03, duration: .3 }, '<.2'),
+      (tl, L) => { tl.to([star, starL], { opacity: 1 }, L); color(tl, gens[0], L + '+=.3'); },
+      (tl, L) => { tl.to(genT, { opacity: 1 }, L); gen(tl, 1, L); gen(tl, 2, L + '+=1.4'); },
+      (tl, L) => { gen(tl, 3, L); gen(tl, 4, L + '+=1.4'); },
+    ],
+  };
+};
+
+// ---------- 16b · quiz: highlight the right answer ----------
+B.quiz = (S) => {
+  const o = [...S.querySelectorAll('.qopt')];
+  return { steps: [null, (tl, L) => tl.to(o.slice(0, 3), { opacity: .3 }, L).to(o[3], { borderColor: '#7b3a96', boxShadow: '0 0 0 2px #7b3a96 inset' }, L)] };
+};
+
+// ---------- 19b · becker: repeated challenges reveal unstable ones ----------
+B.becker = (S, svg) => {
+  const rows = [['C₁', Array(10).fill(1), 'estable'], ['C₂', Array(10).fill(0), 'estable'], ['C₃', [1, 0, 1, 1, 0, 1, 0, 0, 1, 0], 'inestable']];
+  const G = rows.map(([lab, bits, st], j) => {
+    const y = 330 + j * 100, g = el('g', {}, svg);
+    tx(g, 110, y + 40, lab, { fill: 'var(--ink)', 'font-size': 30 });
+    const cells = bits.map((b, i) => {
+      const c = el('g', {}, g);
+      el('rect', { x: 200 + i * 66, y, width: 54, height: 58, rx: 6, fill: 'var(--box)', stroke: 'var(--box-stroke)' }, c);
+      tx(c, 227 + i * 66, y + 40, String(b), { 'text-anchor': 'middle', fill: 'var(--ink)', 'font-size': 28 });
+      return c;
+    });
+    const s = tx(g, 880, y + 40, st, { fill: j === 2 ? 'var(--bad)' : 'var(--muted)', 'font-size': 24 });
+    gsap.set(cells, { opacity: 0 }); gsap.set(s, { opacity: 0 });
+    return { g, cells, s };
+  });
+  const hl = el('rect', { x: 90, y: 518, width: 960, height: 82, rx: 6, fill: 'none', stroke: 'var(--ok)', 'stroke-width': 3 }, svg);
+  const race = el('g', {}, svg);
+  tx(race, 1220, 380, 'C₃: las dos señales llegan casi a la vez', { fill: 'var(--ink)', 'font-size': 22 });
+  const bars = [['señal de arriba', 520], ['señal de abajo', 506]].map(([t, w], k) => {
+    tx(race, 1220, 430 + k * 70, t, { 'font-size': 20 });
+    return el('rect', { x: 1220, y: 442 + k * 70, width: w, height: 22, rx: 6, fill: k ? 'var(--cold)' : 'var(--hot)' }, race);
+  });
+  const dl = tx(race, 1220, 600, 'Δ ≈ 0: el ruido decide quién gana', { fill: 'var(--ok)', 'font-size': 22 });
+  gsap.set([hl, race], { opacity: 0 }); gsap.set(bars, { scaleX: 0, transformOrigin: '0 50%' }); gsap.set(dl, { opacity: 0 });
+  return {
+    steps: [
+      (tl, L) => G.forEach((r, j) => tl.to(r.cells, { opacity: 1, stagger: .04, duration: .2 }, L + '+=' + j * .35).to(r.s, { opacity: 1 }, '>')),
+      (tl, L) => tl.to(hl, { opacity: 1 }, L).to([G[0].g, G[1].g], { opacity: .35 }, L).to(race, { opacity: 1 }, L + '+=.2').to(bars, { scaleX: 1, duration: 1, stagger: .1 }, '<').to(dl, { opacity: 1 }),
+    ],
+  };
+};
