@@ -710,7 +710,7 @@ B.silicon = (S, svg) => {
   const g6 = el('g', {}, svg), h6 = BASE - Y(700000);
   el('rect', { x: 1530, y: BASE - h6, width: 160, height: h6, rx: 6, fill: 'none', stroke: 'var(--bad)', 'stroke-width': 3, 'stroke-dasharray': '10 8' }, g6);
   tx(g6, 1610, BASE - h6 - 14, '~700.000 CRP estimados', { 'text-anchor': 'middle', fill: 'var(--bad)', 'font-size': 24 });
-  tx(g6, 1610, 736, 'sin ensayo en silicio', { 'text-anchor': 'middle', 'font-size': 20 });
+  tx(g6, 1610, 736, 'sin éxito con los datos recogidos', { 'text-anchor': 'middle', 'font-size': 20 });
   tx(g6, 1610, 790, '6-XOR · 64 etapas', { 'text-anchor': 'middle', fill: 'var(--ink)', 'font-size': 28, 'font-weight': 600, style: SANS });
   tx(g6, 1610, BASE - h6 / 2 - 10, 'Límite del', { 'text-anchor': 'middle', fill: 'var(--bad)', 'font-size': 22 });
   tx(g6, 1610, BASE - h6 / 2 + 20, 'experimento', { 'text-anchor': 'middle', fill: 'var(--bad)', 'font-size': 22 });
