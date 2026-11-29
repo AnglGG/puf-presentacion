@@ -84,7 +84,7 @@ const MAP = [
   ['conc', 1300, 820, 'Conclusiones', 'qué sigue vigente', '04'],
 ].map(([id, x, y, b, s, sec]) => ({ id, x, y, b, s, sec }));
 const EDGES = [['puf', 'crp'], ['crp', 'arb'], ['arb', 'lin'], ['lin', 'lr'], ['arb', 'var'], ['var', 'post'], ['lr', 'demo'], ['demo', 'real'], ['var', 'def'], ['def', 'conc'], ['real', 'conc']];
-const PATH = ['puf', 'crp', 'arb', 'lin', 'lr', 'demo', 'real', 'conc'];
+const PATH = ['lr', 'demo', 'real', 'conc']; // closing map: light only the final stretch
 const LEGEND = [['01', 'Fundamentos', 'Javi', 8], ['02', 'Variantes', 'Alejandro', 6], ['03', 'Demo', 'Jaime', 8], ['04', 'Resultados y límites', 'Ángel', 8]];
 B.map = (S, svg, idx) => {
   const closing = S.dataset.mode === 'closing', wrap = S.querySelector('.mapnodes');
@@ -507,7 +507,7 @@ B.after = (S, svg) => {
   const groups = [[], [], []];
   ev.forEach(([yr, tier, t1, t2, c, step]) => {
     const x = X(yr) + ({ '2016a2': -16, '2016b1': 16, '2019a1': -16, '2019b2': 16 }[yr + tier] || 0), y = tiers[tier], g = el('g', {}, svg), up = y < AX, anchor = yr === 2025 ? 'end' : yr === 2010 ? 'start' : 'middle';
-    const tx0 = yr === 2025 ? x + 20 : yr === 2010 ? x - 20 : x;
+    const tx0 = yr === 2025 ? x + 20 : yr === 2010 ? x - 20 : yr + tier === '2020b1' ? x + 70 : x;
     el('line', { x1: x, y1: AX, x2: x, y2: up ? y + 18 : y - 46, stroke: `var(--${c})`, 'stroke-width': 2, opacity: .6 }, g);
     el('circle', { cx: x, cy: AX, r: yr === 2013 ? 14 : 9, fill: `var(--${c})` }, g);
     tx(g, tx0, up ? y - 34 : y - 10, yr, { 'text-anchor': anchor, fill: `var(--${c})`, 'font-size': 20 });
@@ -682,26 +682,41 @@ B.curve = (S, svg) => {
 
 // ---------- 18 · silicon results ----------
 B.silicon = (S, svg) => {
-  const cols = ['var(--muted)', 'var(--cold)', 'var(--ok)'], names = ['simulación', 'FPGA', 'ASIC'];
-  const panels = [['Arbiter · 64 etapas', 200, 8000, [2555, 6500, 6500], 'ruido real: ×2,5 CRP'], ['5-XOR · 64 etapas', 1050, 100000, [80000, 78000, 78000], '≈ igual que en simulación']];
-  const extras = [];
-  const parts = panels.map(([title, x0, max, vals, note]) => {
-    const g = el('g', {}, svg), bars = [], labs = [];
-    tx(g, x0, 330, title, { fill: 'var(--ink)', 'font-size': 30, 'font-weight': 600, style: SANS });
-    el('line', { x1: x0 - 20, y1: 740, x2: x0 + 570, y2: 740, stroke: 'var(--box-stroke)', 'stroke-width': 2 }, g);
-    vals.forEach((v, i) => {
-      const h = v / max * 360, x = x0 + i * 200;
-      bars.push(el('rect', { x, y: 740 - h, width: 150, height: h, rx: 6, fill: cols[i], opacity: i ? 1 : .55 }, svg));
-      labs.push(tx(svg, x + 75, 740 - h - 14, fmt(v), { 'text-anchor': 'middle', fill: 'var(--ink)', 'font-size': 26 }));
-      tx(g, x + 75, 776, names[i], { 'text-anchor': 'middle' });
-    });
-    const nt = tx(svg, x0 + 375, 740 - vals[1] / max * 360 - 60, note, { 'text-anchor': 'middle', fill: 'var(--ok)', 'font-size': 22 });
-    extras.push(nt);
-    gsap.set(g, { opacity: 0 }); gsap.set(bars, { scaleY: 0, transformOrigin: '50% 100%' }); gsap.set(labs, { opacity: 0 });
-    return (tl, L) => tl.to(g, { opacity: 1 }, L).to(bars, { scaleY: 1, duration: .9, stagger: .15 }, '<').to(labs, { opacity: 1, stagger: .15 }, '<.5');
+  // common log scale: 1.000 … 1.000.000 CRP de entrenamiento
+  const BASE = 700, TOP = 330, Y = (v) => BASE - (Math.log10(v) - 3) / 3 * (BASE - TOP);
+  const ax = el('g', {}, svg);
+  [[1e3, '1.000'], [1e4, '10.000'], [1e5, '100.000'], [1e6, '1.000.000']].forEach(([v, t]) => {
+    el('line', { x1: 300, y1: Y(v), x2: 1800, y2: Y(v), stroke: 'var(--line)', 'stroke-width': 2, 'stroke-dasharray': v === 1e3 ? '' : '4 8' }, ax);
+    tx(ax, 280, Y(v) + 8, t, { 'text-anchor': 'end' });
   });
-  gsap.set(extras, { opacity: 0 });
-  return { steps: [...parts, (tl, L) => tl.to(extras, { opacity: 1, stagger: .15 }, L)] };
+  tx(ax, 96, 300, 'CRP de entrenamiento (escala log)', { 'font-size': 22 });
+  const cols = ['var(--muted)', 'var(--cold)', 'var(--ok)'], names = ['simulación', 'FPGA', 'ASIC'];
+  const group = (x0, title, vals, note, noteColor) => {
+    const g = el('g', {}, svg), bars = [], labs = [];
+    tx(g, x0 + 200, 790, title, { 'text-anchor': 'middle', fill: 'var(--ink)', 'font-size': 28, 'font-weight': 600, style: SANS });
+    vals.forEach((v, i) => {
+      const x = x0 + i * 140, h = BASE - Y(v);
+      bars.push(el('rect', { x, y: BASE - h, width: 120, height: h, rx: 6, fill: cols[i], opacity: i ? 1 : .55 }, svg));
+      labs.push(tx(svg, x + 60, BASE - h - 14, fmt(v), { 'text-anchor': 'middle', fill: 'var(--ink)', 'font-size': 24 }));
+      tx(g, x + 60, 736, names[i], { 'text-anchor': 'middle', 'font-size': 20 });
+    });
+    const nt = tx(svg, x0 + 200, Y(Math.max(...vals)) - 64, note, { 'text-anchor': 'middle', fill: noteColor, 'font-size': 22 });
+    gsap.set(g, { opacity: 0 }); gsap.set(bars, { scaleY: 0, transformOrigin: '50% 100%' }); gsap.set([...labs, nt], { opacity: 0 });
+    return (tl, L) => tl.to(g, { opacity: 1 }, L).to(bars, { scaleY: 1, duration: .9, stagger: .15 }, '<').to(labs, { opacity: 1, stagger: .15 }, '<.5').to(nt, { opacity: 1 });
+  };
+  const arb = group(340, 'Arbiter · 64 etapas', [2555, 6500, 6500], 'Arbiter: ×2,5 CRP en silicio', 'var(--hot)');
+  const xor5 = group(900, '5-XOR · 64 etapas', [80000, 78000, 78000], 'casi igual que en simulación', 'var(--ok)');
+  // 6-XOR: estimated, never run on silicon
+  const g6 = el('g', {}, svg), h6 = BASE - Y(700000);
+  el('rect', { x: 1530, y: BASE - h6, width: 160, height: h6, rx: 6, fill: 'none', stroke: 'var(--bad)', 'stroke-width': 3, 'stroke-dasharray': '10 8' }, g6);
+  tx(g6, 1610, BASE - h6 - 14, '~700.000 CRP estimados', { 'text-anchor': 'middle', fill: 'var(--bad)', 'font-size': 24 });
+  tx(g6, 1610, 736, 'sin éxito con los datos recogidos', { 'text-anchor': 'middle', 'font-size': 20 });
+  tx(g6, 1610, 790, '6-XOR · 64 etapas', { 'text-anchor': 'middle', fill: 'var(--ink)', 'font-size': 28, 'font-weight': 600, style: SANS });
+  tx(g6, 1610, BASE - h6 / 2 - 10, 'Límite del', { 'text-anchor': 'middle', fill: 'var(--bad)', 'font-size': 22 });
+  tx(g6, 1610, BASE - h6 / 2 + 20, 'experimento', { 'text-anchor': 'middle', fill: 'var(--bad)', 'font-size': 22 });
+  tx(g6, 1610, BASE - h6 / 2 + 50, 'de 2013', { 'text-anchor': 'middle', fill: 'var(--bad)', 'font-size': 22 });
+  gsap.set([ax, g6], { opacity: 0 });
+  return { steps: [(tl, L) => { tl.to(ax, { opacity: 1 }, L); arb(tl, L); }, xor5, (tl, L) => tl.to(g6, { opacity: 1 }, L)] };
 };
 
 // ---------- 19 · noise ----------
@@ -713,44 +728,55 @@ B.noise = (S, svg) => {
     tx(ax, 180, Y(a) + 8, `${a} %`, { 'text-anchor': 'end' });
   });
   [0, 2, 5, 10, 20].forEach((p) => tx(ax, X(p), 836, `${p} %`, { 'text-anchor': 'middle' }));
-  tx(ax, 650, 880, 'respuestas de entrenamiento invertidas', { 'text-anchor': 'middle', 'font-size': 20 });
-  const series = (pts, color, lab, ly) => {
-    const p = drawable(el('path', { d: 'M' + pts.map(([x, a]) => `${X(x)},${Y(a)}`).join(' L'), fill: 'none', stroke: color, 'stroke-width': 5, 'stroke-linejoin': 'round' }, svg));
-    const ds = pts.map(([x, a]) => el('circle', { cx: X(x), cy: Y(a), r: 8, fill: color }, svg));
+  tx(ax, 650, 880, 'respuestas de entrenamiento invertidas al azar', { 'text-anchor': 'middle', 'font-size': 20 });
+  const series = (pts, color, lab, ly, w, dec, op) => {
+    const p = drawable(el('path', { d: 'M' + pts.map(([x, a]) => `${X(x)},${Y(a)}`).join(' L'), fill: 'none', stroke: color, 'stroke-width': w, 'stroke-linejoin': 'round' }, svg));
+    const ds = pts.map(([x, a]) => el('circle', { cx: X(x), cy: Y(a), r: w + 3, fill: color }, svg));
     const lg = el('g', {}, svg);
-    el('line', { x1: 200, y1: ly, x2: 240, y2: ly, stroke: color, 'stroke-width': 5 }, lg);
+    el('line', { x1: 200, y1: ly, x2: 240, y2: ly, stroke: color, 'stroke-width': w }, lg);
     tx(lg, 254, ly + 7, lab, { fill: 'var(--ink)', 'font-size': 21 });
     const [lx, la] = pts.at(-1);
-    const end = tx(svg, X(lx) + 30, Y(la) + 8, fmt(la, 1) + ' %', { fill: color, 'font-size': 22, 'font-weight': 600 });
+    const end = tx(svg, X(lx) + 26, Y(la) + 8, fmt(la, dec) + ' %', { fill: color, 'font-size': w > 4 ? 30 : 22, 'font-weight': 600 });
     gsap.set(ds, { opacity: 0, scale: 0, transformOrigin: '50% 50%' }); gsap.set([lg, end], { opacity: 0 });
-    return (tl, L) => tl.to(lg, { opacity: 1 }, L).to(p, { strokeDashoffset: 0, opacity: 1, duration: 1.2 }, '<').to(ds, { opacity: 1, scale: 1, stagger: .15, duration: .3 }, '<.1').to(end, { opacity: 1 });
+    return (tl, L) => tl.to(lg, { opacity: 1 }, L).to(p, { strokeDashoffset: 0, opacity: op, duration: 1.2 }, '<').to(ds, { opacity: op, scale: 1, stagger: .15, duration: .3 }, '<.1').to(end, { opacity: 1 });
   };
-  const demo = series([[0, 99.56], [2, 99.18], [5, 98.92], [10, 98.27], [20, 96.96]], 'var(--vio)', 'demo · Arbiter 64 · 21.000 CRP', 300);
-  const paper = series([[0, 99.78], [2, 97.34], [5, 95.69], [10, 93.75]], 'var(--hot)', 'artículo · 4-XOR 128 · 200.000 CRP (media)', 336);
-  const note = el('g', {}, svg);
-  el('circle', { cx: X(20), cy: Y(96.96), r: 22, fill: 'none', stroke: 'var(--ok)', 'stroke-width': 3 }, note);
-  tx(note, X(20) - 30, Y(96.96) + 60, '1 de cada 5 respuestas falsas → aún 97,0 %', { 'text-anchor': 'end', fill: 'var(--ok)', 'font-size': 22 });
-  gsap.set(ax, { opacity: 0 }); gsap.set(note, { opacity: 0 });
-  return { steps: [(tl, L) => { tl.to(ax, { opacity: 1 }, L); demo(tl, L); }, paper, (tl, L) => tl.to(note, { opacity: 1 }, L)] };
+  const paper = series([[0, 99.78], [2, 97.34], [5, 95.69], [10, 93.75]], 'var(--hot)', 'artículo · 4-XOR · 128 etapas · 200.000 CRP (media)', 300, 7, 2, 1);
+  const demo = series([[0, 99.56], [2, 99.18], [5, 98.92], [10, 98.27], [20, 96.96]], 'var(--vio)', 'referencia: nuestra demo · Arbiter 64 · 21.000 CRP', 336, 3, 1, .6);
+  const start = tx(svg, X(0) + 22, Y(99.78) + 2, '99,78 %', { fill: 'var(--hot)', 'font-size': 30, 'font-weight': 600 });
+  const note = tx(svg, X(20) - 20, Y(96.96) + 44, 'demo: 1 de cada 5 falsas → aún 97,0 %', { 'text-anchor': 'end', fill: 'var(--vio)', 'font-size': 20 });
+  gsap.set([ax, start, note], { opacity: 0 });
+  return { steps: [(tl, L) => { tl.to([ax, start], { opacity: 1 }, L); paper(tl, L); }, (tl, L) => { demo(tl, L); tl.to(note, { opacity: 1 }); }] };
 };
 
 // ---------- 20 · reliability vs model accuracy ----------
 B.reliab = (S, svg) => {
-  const grid = (x0, bad, seed, big, sub, color) => {
-    const r = rng(seed), set = new Set();
-    while (set.size < bad) set.add(Math.floor(r() * 100));
-    const ds = [], reds = [];
-    for (let i = 0; i < 100; i++) {
-      const c = el('circle', { cx: x0 + 23 + (i % 10) * 46, cy: 373 + Math.floor(i / 10) * 46, r: 16, fill: 'var(--ok)', opacity: .85 }, svg);
-      ds.push(c); if (set.has(i)) reds.push(c);
-    }
-    const t1 = tx(svg, x0 + 500, 560, big, { fill: color, 'font-size': 92, 'font-weight': 800, style: SANS });
-    const t2 = tx(svg, x0 + 504, 610, sub, { 'font-size': 22 });
-    gsap.set(ds, { opacity: 0, scale: 0, transformOrigin: '50% 50%' }); gsap.set([t1, t2], { opacity: 0, x: -14 });
-    return (tl, L) => tl.to(ds, { opacity: .85, scale: 1, duration: .25, stagger: { each: .006, from: 'random' } }, L)
-      .to(reds, { fill: '#c22d2d', opacity: 1, scale: 1.15, duration: .3, stagger: .1 }).to([t1, t2], { opacity: 1, x: 0, stagger: .1 }, '<');
+  // one axis 90–100 %: how often each thing matches the reference response
+  const X = (a) => 560 + (a - 90) * 110, REF = X(100);
+  const ax = el('g', {}, svg);
+  [90, 92, 94, 96, 98, 100].forEach((a) => {
+    el('line', { x1: X(a), y1: 420, x2: X(a), y2: 800, stroke: 'var(--line)', 'stroke-width': 2, 'stroke-dasharray': '4 8' }, ax);
+    tx(ax, X(a), 836, `${a} %`, { 'text-anchor': 'middle' });
+  });
+  const ref = el('g', {}, svg);
+  el('rect', { x: REF - 300, y: 290, width: 420, height: 92, rx: 6, fill: 'var(--box)', stroke: 'var(--ink)', 'stroke-width': 3 }, ref);
+  tx(ref, REF - 90, 328, 'Respuesta de referencia', { 'text-anchor': 'middle', fill: 'var(--ink)', 'font-size': 26, 'font-weight': 600, style: SANS });
+  tx(ref, REF - 90, 362, 'condiciones estables', { 'text-anchor': 'middle', 'font-size': 20 });
+  el('line', { x1: REF, y1: 382, x2: REF, y2: 800, stroke: 'var(--ink)', 'stroke-width': 3, 'stroke-dasharray': '10 6' }, ref);
+  const bar = (y, val, lab, sub, color, txt, open) => {
+    const g = el('g', {}, svg);
+    tx(g, 530, y + 30, lab, { 'text-anchor': 'end', fill: 'var(--ink)', 'font-size': 26, 'font-weight': 600, style: SANS });
+    tx(g, 530, y + 60, sub, { 'text-anchor': 'end', 'font-size': 20 });
+    const r = el('rect', { x: X(90), y, width: X(val) - X(90), height: 64, rx: 6, fill: color }, g);
+    if (open) el('rect', { x: X(val), y, width: REF - X(val), height: 64, rx: 6, fill: 'none', stroke: color, 'stroke-width': 3, 'stroke-dasharray': '6 6' }, g);
+    const t = tx(g, (open ? REF : X(val)) + 18, y + 44, txt, { fill: color, 'font-size': 36, 'font-weight': 800, style: SANS });
+    gsap.set(g, { opacity: 0 }); gsap.set(r, { scaleX: 0, transformOrigin: '0 50%' });
+    return (tl, L) => tl.to(g, { opacity: 1 }, L).to(r, { scaleX: 1, duration: .9 }, '<');
   };
-  return { steps: [grid(150, 5, 21, '95 %', 'FPGA 95,1 % · ASIC 96,8 %', 'var(--ink)'), grid(1010, 1, 4, '> 99 %', 'acierto del ataque', 'var(--ok)')] };
+  const fpga = bar(440, 95.13, 'Chip FPGA a ±5 % V', '¿repite su referencia?', 'var(--muted)', '95,13 %');
+  const asic = bar(540, 96.82, 'Chip ASIC a ±5 % V', '¿repite su referencia?', 'var(--muted)', '96,82 %');
+  const model = bar(690, 99, 'Modelo · retos nuevos', '¿predice la referencia?', 'var(--ok)', '> 99 %', true);
+  gsap.set([ax, ref], { opacity: 0 });
+  return { steps: [(tl, L) => { tl.to([ax, ref], { opacity: 1 }, L); fpga(tl, L); asic(tl, L + '+=.2'); }, model] };
 };
 
 // ---------- 4b · uses: stored key vs PUF ----------
@@ -870,6 +896,8 @@ B.becker = (S, svg) => {
     gsap.set(cells, { opacity: 0 }); gsap.set(s, { opacity: 0 });
     return { g, cells, s };
   });
+  const ill = tx(svg, 200, 312, 'ejemplo ilustrativo', { fill: 'var(--muted)', 'font-size': 20 });
+  gsap.set(ill, { opacity: 0 });
   const hl = el('rect', { x: 90, y: 518, width: 960, height: 82, rx: 6, fill: 'none', stroke: 'var(--ok)', 'stroke-width': 3 }, svg);
   const race = el('g', {}, svg);
   tx(race, 1220, 380, 'C₃: las dos señales llegan casi a la vez', { fill: 'var(--ink)', 'font-size': 22 });
@@ -877,11 +905,11 @@ B.becker = (S, svg) => {
     tx(race, 1220, 430 + k * 70, t, { 'font-size': 20 });
     return el('rect', { x: 1220, y: 442 + k * 70, width: w, height: 22, rx: 6, fill: k ? 'var(--cold)' : 'var(--hot)' }, race);
   });
-  const dl = tx(race, 1220, 600, 'Δ ≈ 0: el ruido decide quién gana', { fill: 'var(--ok)', 'font-size': 22 });
+  const dl = tx(race, 1220, 600, 'Δ casi 0: el ruido decide quién gana', { fill: 'var(--ok)', 'font-size': 22 });
   gsap.set([hl, race], { opacity: 0 }); gsap.set(bars, { scaleX: 0, transformOrigin: '0 50%' }); gsap.set(dl, { opacity: 0 });
   return {
     steps: [
-      (tl, L) => G.forEach((r, j) => tl.to(r.cells, { opacity: 1, stagger: .04, duration: .2 }, L + '+=' + j * .35).to(r.s, { opacity: 1 }, '>')),
+      (tl, L) => { tl.to(ill, { opacity: 1 }, L); G.forEach((r, j) => tl.to(r.cells, { opacity: 1, stagger: .04, duration: .2 }, L + '+=' + j * .35).to(r.s, { opacity: 1 }, '>')); },
       (tl, L) => tl.to(hl, { opacity: 1 }, L).to([G[0].g, G[1].g], { opacity: .35 }, L).to(race, { opacity: 1 }, L + '+=.2').to(bars, { scaleX: 1, duration: 1, stagger: .1 }, '<').to(dl, { opacity: 1 }),
     ],
   };
