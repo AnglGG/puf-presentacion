@@ -1467,7 +1467,7 @@ B.silicon = (S, svg) => {
     return (tl, L) => tl.to(g, { opacity: 1 }, L).to(bars, { scaleY: 1, duration: .9, stagger: .15 }, '<').to(labs, { opacity: 1, stagger: .15 }, '<.5').to(nt, { opacity: 1 });
   };
   const arb = group(340, 'Arbiter · 64 etapas', [2555, 6500, 6500], 'Arbiter: ×2,5 CRP en silicio', 'var(--hot)');
-  const xor5 = group(900, '5-XOR · 64 etapas', [80000, 78000, 78000], 'también cae en silicio', 'var(--ok)');
+  const xor4 = group(900, '4-XOR · 64 etapas', [12000, 39000, 39000], '4-XOR: ×3 CRP en silicio', 'var(--hot)');
   // 6-XOR: cae en simulación con 200.000 CRP [1, Tabla II]; en silicio no se llegó a modelar
   const g6 = el('g', {}, svg), x6 = 1400, h6 = BASE - Y(200000);
   el('rect', { x: x6, y: BASE - h6, width: 120, height: h6, rx: 6, fill: cols[0], opacity: .55 }, g6);
@@ -1479,7 +1479,7 @@ B.silicon = (S, svg) => {
   tx(g6, x6 + 60, 736, names[0], { 'text-anchor': 'middle', 'font-size': 20 });
   tx(g6, x6 + 200, 790, '6-XOR · 64 etapas', { 'text-anchor': 'middle', fill: 'var(--ink)', 'font-size': 28, 'font-weight': 600, style: SANS });
   gsap.set([ax, g6], { opacity: 0 });
-  return { steps: [(tl, L) => { tl.to(ax, { opacity: 1 }, L); arb(tl, L); }, xor5, (tl, L) => tl.to(g6, { opacity: 1 }, L)] };
+  return { steps: [(tl, L) => { tl.to(ax, { opacity: 1 }, L); arb(tl, L); }, xor4, (tl, L) => tl.to(g6, { opacity: 1 }, L)] };
 };
 
 // ---------- 19 · noise ----------
