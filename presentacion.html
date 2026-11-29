@@ -678,7 +678,6 @@ html.pdf .slide { position: relative; visibility: visible; opacity: 1 !important
 <section class="slide" data-build="recap" data-kicker="Conclusiones">
   <h2 class="t"><em>Recapitulemos</em></h2>
   <svg class="full" viewBox="0 0 1920 1080"></svg>
-  <div class="say" style="left:96px;top:660px;width:1728px;font-size:48px" data-step="1">¿Se puede copiar una PUF?<br>Sin modificar el chip: <span class="ok">sí, muchas de las que dejan salir respuestas</span><br>Con intervención física: <span class="hot">también otras</span></div>
 </section>
 
 <!-- 32 · Preguntas -->
@@ -1944,23 +1943,47 @@ B.usan = (S, svg) => {
 
 // ---------- 31 · Recapitulemos: la historia en una línea ----------
 B.recap = (S, svg) => {
-  const INK = 'var(--ink)', HOT = 'var(--hot)', OK = 'var(--ok)';
+  const INK = 'var(--ink)', HOT = 'var(--hot)', OK = 'var(--ok)', BOX = 'var(--box)';
   const T = (p, x, y, s, o = {}) => tx(p, x, y, s, { fill: INK, 'font-size': 26, style: SANS, 'text-anchor': 'middle', ...o });
-  const line = el('path', { d: 'M150,420 L1770,420', stroke: 'var(--box-stroke)', 'stroke-width': 4, fill: 'none' }, svg);
+  const Y = 360, line = el('path', { d: `M150,${Y} L1770,${Y}`, stroke: 'var(--box-stroke)', 'stroke-width': 4, fill: 'none' }, svg);
   const H = [['2004', 'el inventor', 'crea la Arbiter', OK], ['2013', 'el rompedor', 'la aprende', HOT, 'desde fuera'], ['2013', 'los cirujanos', 'clonan una SRAM', HOT, 'abriendo el chip'],
     ['2014', 'el inventor', 'esconde', OK, 'las respuestas'], ['2015', 'los insistentes', 'el parche solo', HOT, 'lo encarece'], ['2022', 'los cocineros', 'clonan una PUF', HOT, 'calentándola']];
   const stops = H.map(([y, n, d, c, d2], i) => {
     const x = 210 + i * 300, s = el('g', {}, svg);
-    el('circle', { cx: x, cy: 420, r: 16, fill: c }, s);
-    T(s, x, 380, y, { 'font-size': 24, fill: 'var(--muted)', style: '' });
-    T(s, x, 475, n, { 'font-size': 30, 'font-weight': 700, fill: c });
-    T(s, x, 515, d); if (d2) T(s, x, 548, d2);
+    el('circle', { cx: x, cy: Y, r: 16, fill: c }, s);
+    T(s, x, Y - 40, y, { 'font-size': 24, fill: 'var(--muted)', style: '' });
+    T(s, x, Y + 55, n, { 'font-size': 30, 'font-weight': 700, fill: c });
+    T(s, x, Y + 95, d); if (d2) T(s, x, Y + 128, d2);
     return s;
   });
-  const leg = tx(svg, 150, 330, '', { 'font-size': 24, style: SANS, fill: 'var(--muted)' });
+  const leg = tx(svg, 150, 275, '', { 'font-size': 24, style: SANS, fill: 'var(--muted)' });
   leg.innerHTML = '<tspan fill="var(--ok)">●</tspan> defensa<tspan dx="28" fill="var(--hot)">●</tspan> ataque';
-  drawable(line); gsap.set(stops, { opacity: 0, y: 20 }); gsap.set(leg, { opacity: 0 });
-  return { steps: [(tl, L) => tl.to(line, { strokeDashoffset: 0, opacity: 1, duration: .8 }, L).to(stops, { opacity: 1, y: 0, duration: .35, stagger: .25 }, L + '+=.3').to(leg, { opacity: 1 }, L + '+=1.8')] };
+  const L2 = (p, x, y, s, o = {}) => T(p, x, y, s, { 'text-anchor': 'start', ...o });
+  // izquierda: las que contestan
+  const left = el('g', {}, svg), o = el('g', { transform: 'translate(110,640) rotate(-10)' }, left);
+  el('rect', { x: -10, y: -40, width: 120, height: 80, rx: 12, fill: '#f3d27c', stroke: '#b98a2e', 'stroke-width': 3 }, o);
+  el('circle', { cx: 8, cy: 0, r: 8, fill: BOX, stroke: '#b98a2e', 'stroke-width': 2 }, o);
+  el('rect', { x: 46, y: -18, width: 38, height: 36, rx: 4, fill: INK }, o);
+  [-28, 0, 28].forEach((d) => el('path', { d: `M245,${630 + d} l40,${d / 2} m-12,-10 l12,10 l-14,6`, stroke: HOT, 'stroke-width': 4, fill: 'none', 'stroke-linecap': 'round' }, left));
+  L2(left, 320, 620, 'Las que contestan (Arbiter)', { 'font-size': 34, 'font-weight': 700, fill: HOT });
+  L2(left, 320, 665, 'quien escucha, las aprende y las clona', { 'font-size': 28 });
+  // derecha: las que guardan la llave dentro
+  const right = el('g', {}, svg);
+  el('rect', { x: 1000, y: 575, width: 110, height: 110, rx: 12, fill: INK }, right);
+  el('rect', { x: 1016, y: 613, width: 78, height: 34, rx: 6, fill: BOX, stroke: OK, 'stroke-width': 3 }, right);
+  T(right, 1055, 637, 'clave', { fill: OK, 'font-size': 18, 'font-weight': 700 });
+  L2(right, 1150, 620, 'Las que guardan la llave dentro (SRAM)', { 'font-size': 34, 'font-weight': 700, fill: OK });
+  L2(right, 1150, 665, 'solo se copian tocando el chip', { 'font-size': 28 });
+  L2(right, 1150, 705, 'la que más se usa hoy', { 'font-size': 28, 'font-weight': 700, fill: OK });
+  const fin = L2(svg, 96, 860, '', { 'font-size': 46, 'font-weight': 700 });
+  fin.innerHTML = 'Ninguna es imposible de copiar: <tspan fill="var(--hot)">solo cambia lo que cuesta</tspan>';
+  drawable(line); gsap.set(stops, { opacity: 0, y: 20 }); gsap.set([leg, left, right, fin], { opacity: 0 });
+  return { steps: [
+    (tl, L) => tl.to(line, { strokeDashoffset: 0, opacity: 1, duration: .8 }, L).to(stops, { opacity: 1, y: 0, duration: .35, stagger: .25 }, L + '+=.3').to(leg, { opacity: 1 }, L + '+=1.8'),
+    (tl, L) => tl.to(left, { opacity: 1, duration: .4 }, L),
+    (tl, L) => tl.to(right, { opacity: 1, duration: .4 }, L),
+    (tl, L) => tl.to(fin, { opacity: 1, duration: .4 }, L),
+  ] };
 };
 // ---------- engine: chrome, per-slide timelines, navigation ----------
 const viewport = document.querySelector('.deck-viewport'), stage = document.querySelector('.deck-stage');
