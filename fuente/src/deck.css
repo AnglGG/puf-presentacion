@@ -172,3 +172,8 @@ html.pdf .slide { position: relative; visibility: visible; opacity: 1 !important
 .cast2 .av.ill img { width: 70%; height: 70%; object-fit: contain; }
 .cast2 i { display: block; margin-top: 14px; font: 600 20px var(--mono); font-style: normal; color: var(--muted); }
 .cast2 b { display: block; margin-top: 6px; font: 700 32px/1.1 var(--sans); color: var(--hot); }
+
+.tl .tlh { font: 600 22px var(--mono); text-transform: uppercase; letter-spacing: .08em; color: var(--muted); margin-bottom: 14px; }
+.tl .tlh.ok { color: var(--ok); }
+.tl .chips { position: static; }
+.pj .nm .tagart { display: block; margin-top: 10px; font: 700 28px var(--sans); }
