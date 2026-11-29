@@ -1059,22 +1059,32 @@ B.defense = (S, svg) => {
   drawable(spy);
   return {
     steps: [
+      // al entrar: solo la escena
+      (tl, L) => tl.to([h1, prod, o, rd, sv, wire, at], { opacity: 1, duration: .4, stagger: .06 }, L).to(spy, { strokeDashoffset: 0, opacity: 1, duration: .6 }, L + '+=.3'),
+      // clic: 4 retos -> calcula las 4
       (tl, L) => {
-        tl.to([h1, prod, o, rd, sv, wire, at], { opacity: 1, duration: .4, stagger: .06 }, L).to(spy, { strokeDashoffset: 0, opacity: 1, duration: .6 }, L + '+=.3');
-        retos.forEach((r, i) => fly(tl, r, pRT, L + '+=' + (.8 + i * .25), .5));
-        tl.to(calc, { opacity: 1, duration: .2 }, L + '+=1.6').to(ans, { opacity: 1, stagger: .12, duration: .2 }, L + '+=1.6')
-          .to([pick, pickl], { opacity: 1, duration: .3 }, L + '+=2.4');
-        fly(tl, resp, pTR, L + '+=2.8', .5); fly(tl, resp2, pRS, L + '+=3.4', .7);
-        tl.to(srvA, { opacity: 1, duration: .3 }, L + '+=4.1').to(ok, { opacity: 1, duration: .3 }, L + '+=4.4')
-          .to(spyL, { opacity: 1, duration: .3 }, L + '+=3.0').to(spyX, { opacity: 1, duration: .3 }, L + '+=4.6');
+        retos.forEach((r, i) => fly(tl, r, pRT, L + '+=' + (i * .25), .5));
+        tl.to(calc, { opacity: 1, duration: .2 }, L + '+=1.2').to(ans, { opacity: 1, stagger: .12, duration: .2 }, L + '+=1.2');
       },
+      // clic: sortea una -> servidor comprueba
+      (tl, L) => {
+        tl.to([pick, pickl], { opacity: 1, duration: .3 }, L);
+        fly(tl, resp, pTR, L + '+=.4', .5); fly(tl, resp2, pRS, L + '+=1.0', .7);
+        tl.to(srvA, { opacity: 1, duration: .3 }, L + '+=1.7').to(ok, { opacity: 1, duration: .3 }, L + '+=2.0');
+      },
+      // clic: el espía no sabe de qué reto era
+      (tl, L) => tl.to(spyL, { opacity: 1, duration: .3 }, L).to(spyX, { opacity: 1, duration: .3 }, L + '+=.6'),
+      // clic: 2015, Becker se lleva la etiqueta y repite el reto
       (tl, L) => {
         tl.to([h1, calc, pick, pickl, srvA, ok, spyL, spyX, prod, spy], { opacity: 0, duration: .3 }, L).to(dimmed, { opacity: .25, duration: .3 }, L)
           .to(h2, { opacity: 1, duration: .3 }, L + '+=.2')
           .to(tag, { x: 100, y: 230, duration: .8, ease: 'power2.inOut' }, L + '+=.2')
-          .to(five, { opacity: 1, duration: .2 }, L + '+=1.0').to(fb, { opacity: 1, stagger: .3, duration: .2 }, L + '+=1.1')
-          .to(dud, { opacity: 1, duration: .3 }, L + '+=2.7').to(res, { opacity: 1, duration: .4 }, L + '+=3.2');
+          .to(five, { opacity: 1, duration: .2 }, L + '+=1.0').to(fb, { opacity: 1, stagger: .3, duration: .2 }, L + '+=1.1');
       },
+      // clic: duda -> pistas
+      (tl, L) => tl.to(dud, { opacity: 1, duration: .3 }, L),
+      // clic: resultado
+      (tl, L) => tl.to(res, { opacity: 1, duration: .4 }, L),
     ],
   };
 };
