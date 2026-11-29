@@ -761,7 +761,7 @@ B.reliab = (S, svg) => {
   });
   const ref = el('g', {}, svg);
   el('rect', { x: REF - 300, y: 290, width: 420, height: 60, rx: 6, fill: 'var(--box)', stroke: 'var(--ink)', 'stroke-width': 3 }, ref);
-  tx(ref, REF - 90, 328, 'Respuesta de referencia', { 'text-anchor': 'middle', fill: 'var(--ink)', 'font-size': 26, 'font-weight': 600, style: SANS });
+  tx(ref, REF - 90, 328, 'Su respuesta de siempre', { 'text-anchor': 'middle', fill: 'var(--ink)', 'font-size': 26, 'font-weight': 600, style: SANS });
   el('line', { x1: REF, y1: 350, x2: REF, y2: 800, stroke: 'var(--ink)', 'stroke-width': 3, 'stroke-dasharray': '10 6' }, ref);
   const bar = (y, val, lab, sub, color, txt, open) => {
     const g = el('g', {}, svg);
