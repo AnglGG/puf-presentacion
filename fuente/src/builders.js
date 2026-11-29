@@ -1081,41 +1081,22 @@ B.aguante = (S, svg) => {
   T(spyG, 1290, 520, '✗', { 'text-anchor': 'middle', fill: HOT, 'font-size': 48, 'font-weight': 700 });
   T(spyG, 1100, 700, 'no sale nada que escuchar → este ataque no sirve', { fill: OK, 'font-weight': 700 });
   // 2 · los cirujanos: abren el chip y copian la SRAM con un haz de iones
-  const cir = g(), A = [1, 0, 0, 1, 0, 1, 1, 0, 1, 1, 0, 0, 0, 1, 0, 1], Bc = [0, 0, 1, 1, 1, 1, 0, 0, 1, 0, 0, 1, 0, 1, 1, 1];
-  T(cir, 96, 330, '2013 · TU Berlín [17]: abren el chip', { 'font-size': 30, 'font-weight': 700 });
+  const cirH = T(svg, 96, 330, '2013 · TU Berlín [17]: abren el chip', { 'font-size': 30, 'font-weight': 700 });
+  const cir = el('g', { transform: 'translate(420,0)' }, svg), A = [1, 0, 0, 1, 0, 1, 1, 0, 1, 1, 0, 0, 0, 1, 0, 1], Bc = [0, 0, 1, 1, 1, 1, 0, 0, 1, 0, 0, 1, 0, 1, 1, 1];
   const ca = chip(cir, 140, 440, A, 44), cb = chip(cir, 540, 440, Bc, 44);
   T(cir, 140 + ca.w / 2, 730, 'original', { 'text-anchor': 'middle' }); T(cir, 540 + cb.w / 2, 730, 'copia', { 'text-anchor': 'middle' });
   const beam = el('path', { d: 'M660,370 L660,440', stroke: HOT, 'stroke-width': 6, fill: 'none' }, cir);
   const beamL = T(cir, 680, 385, 'haz de iones', { fill: HOT, 'font-size': 24 });
   const cirOk = T(cir, 140, 800, '= mismo patrón → clon', { fill: OK, 'font-weight': 700, 'font-size': 32 });
-  // 4 · los cocineros: calientan la FPGA sin abrirla
-  const coc = g(), RA = [1, 0, 1, 1, 0, 1], RB = [0, 0, 1, 0, 1, 1];
-  T(coc, 1000, 330, '2022 · BYU [18]: sin abrirla, calentándola', { 'font-size': 30, 'font-weight': 700 });
-  const fpga = (x, lab, bits) => { const f = g(coc); el('rect', { x, y: 450, width: 360, height: 150, rx: 12, fill: BOX, stroke: ST, 'stroke-width': 3 }, f);
-    T(f, x + 180, 430, lab, { 'text-anchor': 'middle' });
-    return bits.map((b, i) => { const q = g(f), cx = x + 24 + i * 54; const r = el('rect', { x: cx, y: 500, width: 46, height: 50, rx: 6, fill: 'var(--line)' }, q);
-      const t = tx(q, cx + 23, 535, String(b), { 'text-anchor': 'middle', fill: INK, 'font-size': 26, 'font-weight': 700 }); return { r, t }; }); };
-  const fa = fpga(1000, 'FPGA A', RA), fb = fpga(1440, 'FPGA B', RB);
-  const heat = g(coc); [0, 1, 2, 3].forEach((i) => el('path', { d: `M${1500 + i * 80},700 q-15,-20 0,-40 q15,-20 0,-40`, stroke: HOT, 'stroke-width': 5, fill: 'none', 'stroke-linecap': 'round' }, heat));
-  const heatL = T(coc, 1620, 740, 'diseño que la calienta', { 'text-anchor': 'middle', fill: HOT, 'font-size': 24 });
-  const days = T(coc, 1000, 700, '2 días →', { 'font-size': 32, 'font-weight': 700 });
-  const cocOk = T(coc, 1000, 800, '= mismas respuestas → clon', { fill: OK, 'font-weight': 700, 'font-size': 32 });
-  gsap.set([sram, spyG, cir, coc], { opacity: 0 }); gsap.set([key, beam, beamL, cirOk, heat, heatL, days, cocOk], { opacity: 0 });
+  gsap.set([sram, spyG, cir, cirH], { opacity: 0 }); gsap.set([key, beam, beamL, cirOk], { opacity: 0 });
   return {
     steps: [
       (tl, L) => { tl.to(sram, { opacity: 1, duration: .4 }, L); sc.cells.forEach((cl, i) => tl.from(cl.t, { opacity: 0, duration: .1 }, L + '+=' + (.3 + i * .05))); tl.to(key, { opacity: 1, duration: .4 }, L + '+=1.3'); },
       (tl, L) => tl.to(spyG, { opacity: 1, duration: .4 }, L),
       (tl, L) => {
-        tl.to([sram, spyG], { opacity: 0, duration: .3 }, L).to(cir, { opacity: 1, duration: .4 }, L + '+=.3').to([beam, beamL], { opacity: 1, duration: .2 }, L + '+=.8');
+        tl.to([sram, spyG], { opacity: 0, duration: .3 }, L).to([cir, cirH], { opacity: 1, duration: .4 }, L + '+=.3').to([beam, beamL], { opacity: 1, duration: .2 }, L + '+=.8');
         let k = 0; A.forEach((b, i) => { if (b !== Bc[i]) setBit(tl, cb.cells[i], b, L + '+=' + (1.1 + (k++) * .3)); });
         tl.to(cirOk, { opacity: 1, duration: .3 }, L + '+=' + (1.3 + k * .3));
-      },
-      null,
-      (tl, L) => {
-        tl.to(coc, { opacity: 1, duration: .4 }, L).to([heat, heatL], { opacity: 1, duration: .3 }, L + '+=.4')
-          .to(heat.children, { y: -10, yoyo: true, repeat: 5, duration: .25, stagger: .08 }, L + '+=.6').to(days, { opacity: 1, duration: .3 }, L + '+=.8');
-        let k = 0; RA.forEach((b, i) => { if (b !== RB[i]) setBit(tl, fb[i], b, L + '+=' + (1.2 + (k++) * .45)); });
-        tl.to(cocOk, { opacity: 1, duration: .3 }, L + '+=' + (1.4 + k * .45));
       },
     ],
   };
@@ -1162,9 +1143,9 @@ B.recap = (S, svg) => {
   const T = (p, x, y, s, o = {}) => tx(p, x, y, s, { fill: INK, 'font-size': 26, style: SANS, 'text-anchor': 'middle', ...o });
   const Y = 360, line = el('path', { d: `M150,${Y} L1770,${Y}`, stroke: 'var(--box-stroke)', 'stroke-width': 4, fill: 'none' }, svg);
   const H = [['2004', 'el inventor', 'crea la Arbiter', OK], ['2013', 'el rompedor', 'la aprende', HOT, 'desde fuera'], ['2013', 'los cirujanos', 'clonan una SRAM', HOT, 'abriendo el chip'],
-    ['2014', 'el inventor', 'esconde', OK, 'las respuestas'], ['2015', 'los insistentes', 'el parche solo', HOT, 'lo encarece'], ['2022', 'los cocineros', 'clonan una PUF', HOT, 'calentándola']];
+    ['2014', 'el inventor', 'esconde', OK, 'las respuestas'], ['2015', 'los insistentes', 'el parche solo', HOT, 'lo encarece']];
   const stops = H.map(([y, n, d, c, d2], i) => {
-    const x = 210 + i * 300, s = el('g', {}, svg);
+    const x = 210 + i * 375, s = el('g', {}, svg);
     el('circle', { cx: x, cy: Y, r: 16, fill: c }, s);
     T(s, x, Y - 40, y, { 'font-size': 24, fill: 'var(--muted)', style: '' });
     T(s, x, Y + 55, n, { 'font-size': 30, 'font-weight': 700, fill: c });
@@ -1188,10 +1169,10 @@ B.recap = (S, svg) => {
   el('rect', { x: 1016, y: 613, width: 78, height: 34, rx: 6, fill: BOX, stroke: OK, 'stroke-width': 3 }, right);
   T(right, 1055, 637, 'clave', { fill: OK, 'font-size': 18, 'font-weight': 700 });
   L2(right, 1150, 620, 'Las que guardan la llave dentro (SRAM)', { 'font-size': 34, 'font-weight': 700, fill: OK });
-  L2(right, 1150, 665, 'solo se copian tocando el chip', { 'font-size': 28 });
-  L2(right, 1150, 705, 'la que más se usa hoy', { 'font-size': 28, 'font-weight': 700, fill: OK });
-  const fin = L2(svg, 96, 860, '', { 'font-size': 46, 'font-weight': 700 });
-  fin.innerHTML = 'Ninguna es imposible de copiar: <tspan fill="var(--hot)">solo cambia lo que cuesta</tspan>';
+  L2(right, 1150, 665, 'solo se copian abriendo el chip', { 'font-size': 28 });
+  const fin = el('g', {}, svg);
+  L2(fin, 96, 820, '', { 'font-size': 50, 'font-weight': 700 }).innerHTML = 'Si una PUF <tspan fill="var(--hot)">habla</tspan>, se puede aprender.';
+  L2(fin, 96, 885, '', { 'font-size': 50, 'font-weight': 700 }).innerHTML = 'Y la que más se usa hoy es <tspan fill="var(--ok)">la que calla</tspan>.';
   drawable(line); gsap.set(stops, { opacity: 0, y: 20 }); gsap.set([leg, left, right, fin], { opacity: 0 });
   return { steps: [
     (tl, L) => tl.to(line, { strokeDashoffset: 0, opacity: 1, duration: .8 }, L).to(stops, { opacity: 1, y: 0, duration: .35, stagger: .25 }, L + '+=.3').to(leg, { opacity: 1 }, L + '+=1.8'),
