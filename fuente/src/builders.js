@@ -656,32 +656,30 @@ B.silicon = (S, svg) => {
     tx(ax, 280, Y(v) + 8, t, { 'text-anchor': 'end' });
   });
   tx(ax, 96, 300, 'CRP para llegar al 99 % de acierto (escala log)', { 'font-size': 22 });
-  const cols = ['var(--muted)', 'var(--cold)', 'var(--ok)'], names = ['simulación', 'FPGA', 'ASIC'];
+  const cols = ['var(--muted)', 'var(--cold)'], names = ['simulación', 'chip real'];
   const group = (x0, title, vals, note, noteColor) => {
     const g = el('g', {}, svg), bars = [], labs = [];
-    tx(g, x0 + 200, 790, title, { 'text-anchor': 'middle', fill: 'var(--ink)', 'font-size': 28, 'font-weight': 600, style: SANS });
+    tx(g, x0 + 220, 790, title, { 'text-anchor': 'middle', fill: 'var(--ink)', 'font-size': 28, 'font-weight': 600, style: SANS });
     vals.forEach((v, i) => {
-      const x = x0 + i * 140, h = BASE - Y(v);
-      bars.push(el('rect', { x, y: BASE - h, width: 120, height: h, rx: 6, fill: cols[i], opacity: i ? 1 : .55 }, svg));
-      labs.push(tx(svg, x + 60, BASE - h - 14, fmt(v), { 'text-anchor': 'middle', fill: 'var(--ink)', 'font-size': 24 }));
-      tx(g, x + 60, 736, names[i], { 'text-anchor': 'middle', 'font-size': 20 });
+      const x = x0 + 40 + i * 200, h = BASE - Y(v);
+      bars.push(el('rect', { x, y: BASE - h, width: 160, height: h, rx: 6, fill: cols[i], opacity: i ? 1 : .55 }, svg));
+      labs.push(tx(svg, x + 80, BASE - h - 14, fmt(v), { 'text-anchor': 'middle', fill: 'var(--ink)', 'font-size': 24 }));
+      tx(g, x + 80, 736, names[i], { 'text-anchor': 'middle', 'font-size': 22 });
     });
-    const nt = tx(svg, x0 + 200, Y(Math.max(...vals)) - 64, note, { 'text-anchor': 'middle', fill: noteColor, 'font-size': 22 });
+    const nt = tx(svg, x0 + 220, Y(Math.max(...vals)) - 64, note, { 'text-anchor': 'middle', fill: noteColor, 'font-size': 22 });
     gsap.set(g, { opacity: 0 }); gsap.set(bars, { scaleY: 0, transformOrigin: '50% 100%' }); gsap.set([...labs, nt], { opacity: 0 });
     return (tl, L) => tl.to(g, { opacity: 1 }, L).to(bars, { scaleY: 1, duration: .9, stagger: .15 }, '<').to(labs, { opacity: 1, stagger: .15 }, '<.5').to(nt, { opacity: 1 });
   };
-  const arb = group(340, 'Arbiter · 64 etapas', [2555, 6500, 6500], 'Arbiter: ×2,5 CRP en silicio', 'var(--hot)');
-  const xor4 = group(900, '4-XOR · 64 etapas', [12000, 39000, 39000], '4-XOR: ×3 CRP en silicio', 'var(--hot)');
+  const arb = group(340, 'Arbiter · 64 etapas', [2555, 6500], 'Arbiter: ×2,5 CRP en silicio', 'var(--hot)');
+  const xor4 = group(900, '4-XOR · 64 etapas', [12000, 39000], '4-XOR: ×3 CRP en silicio', 'var(--hot)');
   // 6-XOR: cae en simulación con 200.000 CRP [1, Tabla II]; en silicio no se llegó a modelar
   const g6 = el('g', {}, svg), x6 = 1400, h6 = BASE - Y(200000);
-  el('rect', { x: x6, y: BASE - h6, width: 120, height: h6, rx: 6, fill: cols[0], opacity: .55 }, g6);
-  tx(g6, x6 + 60, BASE - h6 - 14, '200.000', { 'text-anchor': 'middle', fill: 'var(--ink)', 'font-size': 24 }, g6);
-  [1, 2].forEach((i) => {
-    tx(g6, x6 + i * 140 + 60, BASE - 40, '?', { 'text-anchor': 'middle', fill: 'var(--bad)', 'font-size': 72, 'font-weight': 600, style: SANS });
-    tx(g6, x6 + i * 140 + 60, 736, names[i], { 'text-anchor': 'middle', 'font-size': 20 });
-  });
-  tx(g6, x6 + 60, 736, names[0], { 'text-anchor': 'middle', 'font-size': 20 });
-  tx(g6, x6 + 200, 790, '6-XOR · 64 etapas', { 'text-anchor': 'middle', fill: 'var(--ink)', 'font-size': 28, 'font-weight': 600, style: SANS });
+  el('rect', { x: x6 + 40, y: BASE - h6, width: 160, height: h6, rx: 6, fill: cols[0], opacity: .55 }, g6);
+  tx(g6, x6 + 120, BASE - h6 - 14, '200.000', { 'text-anchor': 'middle', fill: 'var(--ink)', 'font-size': 24 }, g6);
+  tx(g6, x6 + 320, BASE - 40, '?', { 'text-anchor': 'middle', fill: 'var(--bad)', 'font-size': 72, 'font-weight': 600, style: SANS });
+  tx(g6, x6 + 320, 736, names[1], { 'text-anchor': 'middle', 'font-size': 22 });
+  tx(g6, x6 + 120, 736, names[0], { 'text-anchor': 'middle', 'font-size': 22 });
+  tx(g6, x6 + 220, 790, '6-XOR · 64 etapas', { 'text-anchor': 'middle', fill: 'var(--ink)', 'font-size': 28, 'font-weight': 600, style: SANS });
   gsap.set([ax, g6], { opacity: 0 });
   return { steps: [(tl, L) => { tl.to(ax, { opacity: 1 }, L); arb(tl, L); }, xor4, (tl, L) => tl.to(g6, { opacity: 1 }, L)] };
 };
