@@ -774,7 +774,7 @@ B.reliab = (S, svg) => {
   };
   const fpga = bar(440, 95.13, 'Chip FPGA a ±5 % V', '', 'var(--muted)', '95,13 %');
   const asic = bar(540, 96.82, 'Chip ASIC a ±5 % V', '', 'var(--muted)', '96,82 %');
-  const model = bar(690, 99, 'Modelo · retos nuevos', '', 'var(--ok)', '> 99 %', true);
+  const model = bar(690, 99, 'Ataque · retos nuevos', '', 'var(--ok)', '> 99 %', true);
   gsap.set([ax, ref], { opacity: 0 });
   return { steps: [(tl, L) => { tl.to([ax, ref], { opacity: 1 }, L); fpga(tl, L); asic(tl, L + '+=.2'); }, model] };
 };
