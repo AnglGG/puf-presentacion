@@ -492,40 +492,6 @@ B.rosum = (S, svg) => {
   };
 };
 
-// ---------- 14 · timeline after 2013 ----------
-B.after = (S, svg) => {
-  const X = (y) => 160 + (y - 2010) / 15 * 1600, AX = 520;
-  const axis = drawable(el('path', { d: `M120,${AX} L1800,${AX}`, stroke: 'var(--box-stroke)', 'stroke-width': 4, fill: 'none' }, svg));
-  const ev = [
-    [2010, 'b1', 'Modelado de PUF', 'Rührmair et al. [2]', 'hot', 0], [2013, 'a1', 'Este artículo', 'silicio + 5 familias [1]', 'hot', 0],
-    [2015, 'b2', 'Fiabilidad + CMA-ES', 'Becker [3]', 'hot', 1], [2016, 'a2', 'Lockdown', 'limitar CRP [10]', 'ok', 1],
-    [2016, 'b1', 'Bistable Ring cae', 'Ganji et al. [9]', 'hot', 1], [2019, 'a1', 'Interpose PUF', 'Nguyen et al. [5]', 'ok', 2],
-    [2019, 'b2', 'Lightweight, otra vez', 'Wisiol et al. [7]', 'hot', 2], [2020, 'b1', 'Splitting Interpose', 'Wisiol et al. [6]', 'hot', 2],
-    [2022, 'a2', 'Redes neuronales', 'Wisiol et al. [4]', 'hot', 2], [2025, 'b1', 'MPUF modelada', 'Wang et al. [8]', 'hot', 2],
-  ];
-  const tiers = { a1: 420, a2: 320, b1: 600, b2: 700 };
-  const groups = [[], [], []];
-  ev.forEach(([yr, tier, t1, t2, c, step]) => {
-    const x = X(yr) + ({ '2016a2': -16, '2016b1': 16, '2019a1': -16, '2019b2': 16 }[yr + tier] || 0), y = tiers[tier], g = el('g', {}, svg), up = y < AX, anchor = yr === 2025 ? 'end' : yr === 2010 ? 'start' : 'middle';
-    const tx0 = yr === 2025 ? x + 20 : yr === 2010 ? x - 20 : yr + tier === '2020b1' ? x + 70 : x;
-    el('line', { x1: x, y1: AX, x2: x, y2: up ? y + 18 : y - 46, stroke: `var(--${c})`, 'stroke-width': 2, opacity: .6 }, g);
-    el('circle', { cx: x, cy: AX, r: yr === 2013 ? 14 : 9, fill: `var(--${c})` }, g);
-    tx(g, tx0, up ? y - 34 : y - 10, yr, { 'text-anchor': anchor, fill: `var(--${c})`, 'font-size': 20 });
-    tx(g, tx0, up ? y - 6 : y + 20, t1, { 'text-anchor': anchor, fill: 'var(--ink)', 'font-size': 24, 'font-weight': 600, style: SANS });
-    tx(g, tx0, up ? y + 14 : y + 44, t2, { 'text-anchor': anchor, 'font-size': 18 });
-    gsap.set(g, { opacity: 0, y: up ? -14 : 14 });
-    groups[step].push(g);
-  });
-  return {
-    steps: [
-      (tl, L) => tl.to(axis, { strokeDashoffset: 0, opacity: 1, duration: 1 }, L).to(groups[0], { opacity: 1, y: 0, stagger: .2 }, '<.4'),
-      (tl, L) => tl.to(groups[1], { opacity: 1, y: 0, stagger: .2 }, L),
-      (tl, L) => tl.to(groups[2], { opacity: 1, y: 0, stagger: .2 }, L),
-    ],
-  };
-};
-
-// ---------- 15 · demo code + flow ----------
 B.demointro = (S, svg) => {
   const lines = [
     ['c', '# 1 · Simular un chip'], ['', 'puf = <span class="f">ArbiterPUF</span>(bits=<span class="n">64</span>)'],
