@@ -38,15 +38,27 @@ else:
     assert "</script" not in gsap.lower()
     gsap_tag = "<script>" + gsap + "</script>"
 S = P / "src"
+MIME = {".jpg": "image/jpeg", ".png": "image/png", ".svg": "image/svg+xml"}
+# --clase=<carpeta>: genera <carpeta>/presentacion-clase.html con las fotos de <carpeta>/fotos/<nombre>.jpg
+# en lugar de las ilustraciones. Esas fotos no tienen licencia libre: solo para proyectar en clase, nunca en el repo.
+CLASE = next((pathlib.Path(a.split("=", 1)[1]) for a in sys.argv if a.startswith("--clase=")), None)
+def incrustar(html):  # src="img/x.svg" -> data URI, para que el HTML siga siendo un único archivo
+    import re
+    def uri(m):
+        foto = CLASE / "fotos" / (pathlib.Path(m[1]).stem + ".jpg") if CLASE else None
+        if foto and foto.is_file():
+            return f'src="data:image/jpeg;base64,{b64(foto)}" style="width:100%;height:100%;object-fit:cover"'
+        return f'src="data:{MIME[pathlib.Path(m[1]).suffix]};base64,{b64(S / "img" / m[1])}"'
+    return re.sub(r'src="img/([\w.-]+)"', uri, html)
 js = (S / "builders.js").read_text(encoding="utf-8") + (S / "engine.js").read_text(encoding="utf-8")
 assert "</script" not in js.lower()
 out = (S / "presentacion.html").read_text(encoding="utf-8")
 for k, v in [("/*FONTS*/", fonts), ("/*VIEWPORT_BASE*/", (P / "viewport-base.css").read_text(encoding="utf-8")), ("/*CSS*/", (S / "deck.css").read_text(encoding="utf-8")),
-             ("<!--SLIDES-->", (S / "slides.html").read_text(encoding="utf-8")), ("<script>/*GSAP*/</script>", gsap_tag),
+             ("<!--SLIDES-->", incrustar((S / "slides.html").read_text(encoding="utf-8"))), ("<script>/*GSAP*/</script>", gsap_tag),
              ("/*BUILDERS*/\n/*ENGINE*/", js)]:
     assert k in out, k
     out = out.replace(k, v)
 name = "presentacion-cdn.html" if cdn else "presentacion.html"
-salida = P.parent / name
+salida = CLASE / "presentacion-clase.html" if CLASE else P.parent / name
 salida.write_text(out, encoding="utf-8")
 print("Generado", salida, f"({len(out) // 1024} KB)")

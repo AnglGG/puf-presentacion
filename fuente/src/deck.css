@@ -121,3 +121,51 @@ html.pdf .slide { position: relative; visibility: visible; opacity: 1 !important
 .cmp > div > span:first-child { font: 600 24px var(--mono); color: var(--muted); align-self: center; }
 .cmp > .hd { background: none; border: none; padding-top: 0; padding-bottom: 0; font: 500 22px var(--mono); color: var(--muted); }
 .qopt { text-align: center; } .qopt .big { font-size: 96px; } .qopt .say { margin-top: 8px; }
+
+/* bloque 04 · historia con personajes */
+.act { font-size: 22px; letter-spacing: .08em; color: var(--ok); }
+.check { font: 600 40px/1.1 var(--sans); }
+.check > span { display: inline-block; width: 56px; }
+.check small { display: block; margin: 6px 0 0 56px; font: 400 22px var(--mono); color: var(--muted); }
+.stamp { width: 440px; height: 440px; border-radius: 50%; border: 12px double var(--ok); display: grid; place-content: center; text-align: center; transform: rotate(-10deg); font: 700 48px/1.1 var(--sans); color: var(--ok); text-transform: uppercase; letter-spacing: .02em; background: var(--box); }
+.stamp span { font-size: 96px; line-height: 1; margin-bottom: 8px; }
+.who { padding: 26px 30px; border: 1px solid var(--box-stroke); border-radius: 4px; background: var(--box); box-sizing: border-box; }
+.who .yr { font: 600 19px var(--mono); color: var(--muted); letter-spacing: .08em; }
+.who .real { margin-top: 12px; font: 600 38px/1.15 var(--sans); }
+.who p { margin: 16px 0 0; font: 400 26px/1.4 var(--sans); color: var(--muted); }
+.who p b { color: var(--ink); font-weight: 600; }
+.nick { padding: 10px 20px; border: 4px solid var(--hot); border-radius: 6px; background: var(--slide-bg); color: var(--hot); font: 700 40px/1 var(--sans); transform: rotate(-4deg); white-space: nowrap; z-index: 2; }
+.nick small { display: block; margin-top: 6px; font: 400 18px var(--mono); color: var(--muted); }
+.authors { font: 500 30px/1.5 var(--mono); color: var(--muted); }
+.authors .k { font: 600 18px var(--mono); letter-spacing: .08em; margin-bottom: 8px; }
+.authors b { color: var(--ink); font-weight: 600; } .authors b.hot { color: var(--hot); }
+.authors small { display: block; margin-top: 8px; font: 400 22px var(--sans); }
+.cast { display: grid; grid-template-columns: repeat(6, 1fr); gap: 20px; }
+.cast > div { min-height: 300px; padding: 26px 22px; border: 1px solid var(--box-stroke); border-top: 6px solid var(--hot); border-radius: 4px; background: var(--box); }
+.cast i { display: block; font: 600 20px var(--mono); font-style: normal; color: var(--muted); }
+.cast b { display: block; margin-top: 12px; font: 700 34px/1.1 var(--sans); color: var(--hot); }
+.cast span { display: block; margin-top: 14px; font: 400 26px/1.35 var(--sans); color: var(--muted); }
+/* Personajes del bloque 04: foto real o ilustración, casi sin texto */
+.pj { text-align: center; --s: 300px; }
+.pj .yr { font: 600 20px var(--mono); color: var(--muted); letter-spacing: .08em; margin-bottom: 14px; }
+.pj .av { width: var(--s); height: var(--s); margin: 0 auto; border-radius: 50%; overflow: hidden; border: 6px solid var(--ink); background: var(--box); display: grid; place-items: center; box-sizing: border-box; }
+.pj .av img { width: 100%; height: 100%; object-fit: cover; }
+.pj .av.ill img { width: 70%; height: 70%; object-fit: contain; }
+.pj .nm { margin-top: 18px; font: 600 32px/1.15 var(--sans); }
+.pj .nm small { display: block; margin-top: 6px; font: 400 21px var(--mono); color: var(--muted); }
+.ico { display: block; }
+.chips { display: flex; flex-wrap: wrap; gap: 12px 14px; align-items: center; }
+.chips .k { width: 100%; font: 600 18px var(--mono); color: var(--muted); letter-spacing: .08em; }
+.chip { display: inline-flex; align-items: center; gap: 10px; padding: 6px 14px; border: 1px solid var(--box-stroke); border-radius: 999px; background: var(--box); font: 500 21px var(--mono); color: var(--muted); }
+.chip img { width: 48px; height: 48px; border-radius: 50%; object-fit: cover; margin-left: -10px; }
+.chip.star { color: var(--ink); font-weight: 600; }
+.chip.hot { border: 3px solid var(--hot); color: var(--hot); font-weight: 700; }
+.vs { display: flex; gap: 40px; align-items: center; font: 600 30px var(--sans); }
+.vs b { display: block; font: 600 76px/1 var(--sans); letter-spacing: -.02em; }
+.vs span { font: 400 22px var(--mono); color: var(--muted); }
+.cast2 { display: grid; grid-template-columns: repeat(6, 1fr); gap: 20px; text-align: center; }
+.cast2 .av { width: 230px; height: 230px; margin: 0 auto; border-radius: 50%; overflow: hidden; border: 5px solid var(--ink); background: var(--box); display: grid; place-items: center; box-sizing: border-box; }
+.cast2 .av img { width: 100%; height: 100%; object-fit: cover; }
+.cast2 .av.ill img { width: 70%; height: 70%; object-fit: contain; }
+.cast2 i { display: block; margin-top: 14px; font: 600 20px var(--mono); font-style: normal; color: var(--muted); }
+.cast2 b { display: block; margin-top: 6px; font: 700 32px/1.1 var(--sans); color: var(--hot); }
