@@ -1006,7 +1006,7 @@ B.defense = (S, svg) => {
   const g = () => el('g', {}, svg);
   const head = (s) => tx(svg, 96, 330, s, { fill: INK, 'font-size': 30, 'font-weight': 700, style: SANS });
   const h1 = head('2014 · El inventor (Yu, con Devadas) [15]: esconder las respuestas');
-  const h2 = head('2015 · Becker [3]: usa el ruido a su favor');
+  const h2 = head('2015 · Tobisch y Becker [16]: ¿y si el espía escucha muchos más?');
   // escena (mismo dibujo que la 29)
   const prod = g();
   el('path', { d: 'M150,470 L270,430 L430,460 L430,660 L310,700 L150,670 Z', fill: BOX, stroke: ST, 'stroke-width': 3 }, prod);
@@ -1048,42 +1048,33 @@ B.defense = (S, svg) => {
   const spyL = g(); tx(spyL, 420, 800, 'oye un 1… ¿de qué reto?', { fill: INK, 'font-size': 24, style: SANS });
   ['R1 → 1', 'R2 → 1 ✗', 'R3 → 1', 'R4 → 1'].forEach((s, i) => tx(spyL, 420 + (i % 2) * 190, 845 + Math.floor(i / 2) * 36, s, { fill: s.includes('✗') ? HOT : INK, 'font-size': 26 }));
   const spyX = tx(svg, 420, 940, 'apunta errores → aprende mal', { fill: HOT, 'font-size': 28, 'font-weight': 700, style: SANS });
-  // paso 1: Becker con la etiqueta en la mano, mismo reto x5
-  const five = g(); tx(five, 650, 800, 'mismo reto, 5 veces:', { fill: INK, 'font-size': 26, style: SANS });
-  const fb = ['1', '0', '1', '0', '1'].map((s, i) => bx(five, 650 + i * 58, 820, s, s === '0' ? HOT : 'var(--line)', s === '0' ? '#fff' : INK));
-  const dud = tx(svg, 650, 920, 'duda → le da pistas del chip', { fill: HOT, 'font-size': 28, 'font-weight': 700, style: SANS });
-  const res = tx(svg, 1060, 860, 'Resultado: más XOR ya no lo protege', { fill: INK, 'font-size': 34, 'font-weight': 700, style: SANS });
-  const dimmed = [rd, sv, wire];
-  const all0 = [h1, prod, o, rd, sv, wire, at, calc, pick, pickl, srvA, ok, spyL, spyX, h2, five, dud, res];
-  gsap.set(all0, { opacity: 0 }); gsap.set(fb, { opacity: 0 }); gsap.set(ans, { opacity: 0 });
+  // 2015: el espía escucha muchos más y aprende igual
+  const bars = g(), bar = (y, lab, c) => { tx(bars, 420, y + 22, lab, { fill: INK, 'font-size': 26, style: SANS }); el('rect', { x: 700, y, width: 360, height: 28, rx: 6, fill: 'var(--line)' }, bars); return el('rect', { x: 700, y, width: 0, height: 28, rx: 6, fill: c }, bars); };
+  const b1 = bar(790, 'ejemplos que oye:', HOT), b2 = bar(850, 'su modelo:', INK);
+  const good = tx(svg, 1080, 872, '✔ aprende igual', { fill: OK, 'font-size': 28, 'font-weight': 700, style: SANS });
+  const why = tx(svg, 420, 940, 'como con el ruido: con más ejemplos, los buenos pesan más', { fill: 'var(--muted)', 'font-size': 26, style: SANS });
+  const res = g(); tx(res, 1300, 780, 'El parche no lo impide:', { fill: INK, 'font-size': 34, 'font-weight': 700, style: SANS }); tx(res, 1300, 830, 'solo lo encarece', { fill: HOT, 'font-size': 34, 'font-weight': 700, style: SANS });
+  const all0 = [h1, prod, o, rd, sv, wire, at, calc, pick, pickl, srvA, ok, spyL, spyX, h2, bars, good, why, res];
+  gsap.set(all0, { opacity: 0 }); gsap.set(ans, { opacity: 0 });
   drawable(spy);
   return {
     steps: [
-      // al entrar: solo la escena
       (tl, L) => tl.to([h1, prod, o, rd, sv, wire, at], { opacity: 1, duration: .4, stagger: .06 }, L).to(spy, { strokeDashoffset: 0, opacity: 1, duration: .6 }, L + '+=.3'),
-      // clic: 4 retos -> calcula las 4
       (tl, L) => {
         retos.forEach((r, i) => fly(tl, r, pRT, L + '+=' + (i * .25), .5));
         tl.to(calc, { opacity: 1, duration: .2 }, L + '+=1.2').to(ans, { opacity: 1, stagger: .12, duration: .2 }, L + '+=1.2');
       },
-      // clic: sortea una -> servidor comprueba
       (tl, L) => {
         tl.to([pick, pickl], { opacity: 1, duration: .3 }, L);
         fly(tl, resp, pTR, L + '+=.4', .5); fly(tl, resp2, pRS, L + '+=1.0', .7);
         tl.to(srvA, { opacity: 1, duration: .3 }, L + '+=1.7').to(ok, { opacity: 1, duration: .3 }, L + '+=2.0');
       },
-      // clic: el espía no sabe de qué reto era
       (tl, L) => tl.to(spyL, { opacity: 1, duration: .3 }, L).to(spyX, { opacity: 1, duration: .3 }, L + '+=.6'),
-      // clic: 2015, Becker se lleva la etiqueta y repite el reto
-      (tl, L) => {
-        tl.to([h1, calc, pick, pickl, srvA, ok, spyL, spyX, prod, spy], { opacity: 0, duration: .3 }, L).to(dimmed, { opacity: .25, duration: .3 }, L)
-          .to(h2, { opacity: 1, duration: .3 }, L + '+=.2')
-          .to(tag, { x: 100, y: 230, duration: .8, ease: 'power2.inOut' }, L + '+=.2')
-          .to(five, { opacity: 1, duration: .2 }, L + '+=1.0').to(fb, { opacity: 1, stagger: .3, duration: .2 }, L + '+=1.1');
-      },
-      // clic: duda -> pistas
-      (tl, L) => tl.to(dud, { opacity: 1, duration: .3 }, L),
-      // clic: resultado
+      // clic: 2015, el espía escucha muchos más
+      (tl, L) => tl.to([h1, calc, pick, pickl, srvA, ok, spyL, spyX], { opacity: 0, duration: .3 }, L).to(h2, { opacity: 1, duration: .3 }, L + '+=.2')
+        .to(bars, { opacity: 1, duration: .2 }, L + '+=.4').to(b1, { attr: { width: 360 }, duration: 1.6, ease: 'none' }, L + '+=.5')
+        .to(b2, { attr: { width: 360 }, duration: 1.6, ease: 'power1.in' }, L + '+=.8').to(good, { opacity: 1, duration: .3 }, L + '+=2.5'),
+      (tl, L) => tl.to(why, { opacity: 1, duration: .3 }, L),
       (tl, L) => tl.to(res, { opacity: 1, duration: .4 }, L),
     ],
   };
