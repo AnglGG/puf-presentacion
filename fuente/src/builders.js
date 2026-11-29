@@ -689,7 +689,7 @@ B.silicon = (S, svg) => {
     el('line', { x1: 300, y1: Y(v), x2: 1800, y2: Y(v), stroke: 'var(--line)', 'stroke-width': 2, 'stroke-dasharray': v === 1e3 ? '' : '4 8' }, ax);
     tx(ax, 280, Y(v) + 8, t, { 'text-anchor': 'end' });
   });
-  tx(ax, 96, 300, 'CRP de entrenamiento (escala log)', { 'font-size': 22 });
+  tx(ax, 96, 300, 'CRP para llegar al 99 % de acierto (escala log)', { 'font-size': 22 });
   const cols = ['var(--muted)', 'var(--cold)', 'var(--ok)'], names = ['simulación', 'FPGA', 'ASIC'];
   const group = (x0, title, vals, note, noteColor) => {
     const g = el('g', {}, svg), bars = [], labs = [];
@@ -706,15 +706,16 @@ B.silicon = (S, svg) => {
   };
   const arb = group(340, 'Arbiter · 64 etapas', [2555, 6500, 6500], 'Arbiter: ×2,5 CRP en silicio', 'var(--hot)');
   const xor5 = group(900, '5-XOR · 64 etapas', [80000, 78000, 78000], 'casi igual que en simulación', 'var(--ok)');
-  // 6-XOR: estimated, never run on silicon
-  const g6 = el('g', {}, svg), h6 = BASE - Y(700000);
-  el('rect', { x: 1530, y: BASE - h6, width: 160, height: h6, rx: 6, fill: 'none', stroke: 'var(--bad)', 'stroke-width': 3, 'stroke-dasharray': '10 8' }, g6);
-  tx(g6, 1610, BASE - h6 - 14, '~700.000 CRP estimados', { 'text-anchor': 'middle', fill: 'var(--bad)', 'font-size': 24 });
-  tx(g6, 1610, 736, 'sin éxito con los datos recogidos', { 'text-anchor': 'middle', 'font-size': 20 });
-  tx(g6, 1610, 790, '6-XOR · 64 etapas', { 'text-anchor': 'middle', fill: 'var(--ink)', 'font-size': 28, 'font-weight': 600, style: SANS });
-  tx(g6, 1610, BASE - h6 / 2 - 10, 'Límite del', { 'text-anchor': 'middle', fill: 'var(--bad)', 'font-size': 22 });
-  tx(g6, 1610, BASE - h6 / 2 + 20, 'experimento', { 'text-anchor': 'middle', fill: 'var(--bad)', 'font-size': 22 });
-  tx(g6, 1610, BASE - h6 / 2 + 50, 'de 2013', { 'text-anchor': 'middle', fill: 'var(--bad)', 'font-size': 22 });
+  // 6-XOR: cae en simulación con 200.000 CRP [1, Tabla II]; en silicio no se llegó a modelar
+  const g6 = el('g', {}, svg), x6 = 1400, h6 = BASE - Y(200000);
+  el('rect', { x: x6, y: BASE - h6, width: 120, height: h6, rx: 6, fill: cols[0], opacity: .55 }, g6);
+  tx(g6, x6 + 60, BASE - h6 - 14, '200.000', { 'text-anchor': 'middle', fill: 'var(--ink)', 'font-size': 24 }, g6);
+  [1, 2].forEach((i) => {
+    tx(g6, x6 + i * 140 + 60, BASE - 40, '?', { 'text-anchor': 'middle', fill: 'var(--bad)', 'font-size': 72, 'font-weight': 600, style: SANS });
+    tx(g6, x6 + i * 140 + 60, 736, names[i], { 'text-anchor': 'middle', 'font-size': 20 });
+  });
+  tx(g6, x6 + 60, 736, names[0], { 'text-anchor': 'middle', 'font-size': 20 });
+  tx(g6, x6 + 200, 790, '6-XOR · 64 etapas', { 'text-anchor': 'middle', fill: 'var(--ink)', 'font-size': 28, 'font-weight': 600, style: SANS });
   gsap.set([ax, g6], { opacity: 0 });
   return { steps: [(tl, L) => { tl.to(ax, { opacity: 1 }, L); arb(tl, L); }, xor5, (tl, L) => tl.to(g6, { opacity: 1 }, L)] };
 };
@@ -740,10 +741,10 @@ B.noise = (S, svg) => {
     gsap.set(ds, { opacity: 0, scale: 0, transformOrigin: '50% 50%' }); gsap.set([lg, end], { opacity: 0 });
     return (tl, L) => tl.to(lg, { opacity: 1 }, L).to(p, { strokeDashoffset: 0, opacity: op, duration: 1.2 }, '<').to(ds, { opacity: op, scale: 1, stagger: .15, duration: .3 }, '<.1').to(end, { opacity: 1 });
   };
-  const paper = series([[0, 99.78], [2, 97.34], [5, 95.69], [10, 93.75]], 'var(--hot)', 'artículo · 4-XOR · 128 etapas · 200.000 CRP (media)', 300, 7, 2, 1);
-  const demo = series([[0, 99.56], [2, 99.18], [5, 98.92], [10, 98.27], [20, 96.96]], 'var(--vio)', 'referencia: nuestra demo · Arbiter 64 · 21.000 CRP', 336, 3, 1, .6);
-  const start = tx(svg, X(0) + 22, Y(99.78) + 2, '99,78 %', { fill: 'var(--hot)', 'font-size': 30, 'font-weight': 600 });
-  const note = tx(svg, X(20) - 20, Y(96.96) + 44, 'demo: 1 de cada 5 falsas → aún 97,0 %', { 'text-anchor': 'end', fill: 'var(--vio)', 'font-size': 20 });
+  const paper = series([[0, 99.78], [2, 97.34], [5, 95.69], [10, 93.75]], 'var(--hot)', 'simulación del artículo · 4-XOR', 300, 7, 2, 1);
+  const demo = series([[0, 99.56], [2, 99.18], [5, 98.92], [10, 98.27], [20, 96.96]], 'var(--vio)', 'nuestra demo (lo que votasteis) · otro diseño: Arbiter', 336, 3, 1, .6);
+  const start = tx(svg, X(0) + 22, Y(99.78) + 22, '99,78 %', { fill: 'var(--hot)', 'font-size': 30, 'font-weight': 600 });
+  const note = tx(svg, X(20) - 20, Y(96.96) + 44, '', { 'text-anchor': 'end', fill: 'var(--vio)', 'font-size': 20 });
   gsap.set([ax, start, note], { opacity: 0 });
   return { steps: [(tl, L) => { tl.to([ax, start], { opacity: 1 }, L); paper(tl, L); }, (tl, L) => { demo(tl, L); tl.to(note, { opacity: 1 }); }] };
 };
@@ -758,13 +759,12 @@ B.reliab = (S, svg) => {
     tx(ax, X(a), 836, `${a} %`, { 'text-anchor': 'middle' });
   });
   const ref = el('g', {}, svg);
-  el('rect', { x: REF - 300, y: 290, width: 420, height: 92, rx: 6, fill: 'var(--box)', stroke: 'var(--ink)', 'stroke-width': 3 }, ref);
+  el('rect', { x: REF - 300, y: 290, width: 420, height: 60, rx: 6, fill: 'var(--box)', stroke: 'var(--ink)', 'stroke-width': 3 }, ref);
   tx(ref, REF - 90, 328, 'Respuesta de referencia', { 'text-anchor': 'middle', fill: 'var(--ink)', 'font-size': 26, 'font-weight': 600, style: SANS });
-  tx(ref, REF - 90, 362, 'condiciones estables', { 'text-anchor': 'middle', 'font-size': 20 });
-  el('line', { x1: REF, y1: 382, x2: REF, y2: 800, stroke: 'var(--ink)', 'stroke-width': 3, 'stroke-dasharray': '10 6' }, ref);
+  el('line', { x1: REF, y1: 350, x2: REF, y2: 800, stroke: 'var(--ink)', 'stroke-width': 3, 'stroke-dasharray': '10 6' }, ref);
   const bar = (y, val, lab, sub, color, txt, open) => {
     const g = el('g', {}, svg);
-    tx(g, 530, y + 30, lab, { 'text-anchor': 'end', fill: 'var(--ink)', 'font-size': 26, 'font-weight': 600, style: SANS });
+    tx(g, 530, y + 41, lab, { 'text-anchor': 'end', fill: 'var(--ink)', 'font-size': 26, 'font-weight': 600, style: SANS });
     tx(g, 530, y + 60, sub, { 'text-anchor': 'end', 'font-size': 20 });
     const r = el('rect', { x: X(90), y, width: X(val) - X(90), height: 64, rx: 6, fill: color }, g);
     if (open) el('rect', { x: X(val), y, width: REF - X(val), height: 64, rx: 6, fill: 'none', stroke: color, 'stroke-width': 3, 'stroke-dasharray': '6 6' }, g);
@@ -772,9 +772,9 @@ B.reliab = (S, svg) => {
     gsap.set(g, { opacity: 0 }); gsap.set(r, { scaleX: 0, transformOrigin: '0 50%' });
     return (tl, L) => tl.to(g, { opacity: 1 }, L).to(r, { scaleX: 1, duration: .9 }, '<');
   };
-  const fpga = bar(440, 95.13, 'Chip FPGA a ±5 % V', '¿repite su referencia?', 'var(--muted)', '95,13 %');
-  const asic = bar(540, 96.82, 'Chip ASIC a ±5 % V', '¿repite su referencia?', 'var(--muted)', '96,82 %');
-  const model = bar(690, 99, 'Modelo · retos nuevos', '¿predice la referencia?', 'var(--ok)', '> 99 %', true);
+  const fpga = bar(440, 95.13, 'Chip FPGA a ±5 % V', '', 'var(--muted)', '95,13 %');
+  const asic = bar(540, 96.82, 'Chip ASIC a ±5 % V', '', 'var(--muted)', '96,82 %');
+  const model = bar(690, 99, 'Modelo · retos nuevos', '', 'var(--ok)', '> 99 %', true);
   gsap.set([ax, ref], { opacity: 0 });
   return { steps: [(tl, L) => { tl.to([ax, ref], { opacity: 1 }, L); fpga(tl, L); asic(tl, L + '+=.2'); }, model] };
 };
