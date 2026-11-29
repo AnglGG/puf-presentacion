@@ -915,3 +915,87 @@ B.becker = (S, svg) => {
     ],
   };
 };
+
+// ---------- 29 · Becker: escanear la etiqueta real y suplantarla ----------
+B.scan = (S, svg) => {
+  const INK = 'var(--ink)', HOT = 'var(--hot)', OK = 'var(--ok)', BOX = 'var(--box)', ST = 'var(--box-stroke)';
+  const g = (p = svg) => el('g', {}, p);
+  // producto (caja) + etiqueta dibujada
+  const prod = g();
+  el('path', { d: 'M150,430 L270,390 L430,420 L430,620 L310,660 L150,630 Z', fill: BOX, stroke: ST, 'stroke-width': 3 }, prod);
+  el('path', { d: 'M150,430 L310,460 L430,420 M310,460 L310,660', fill: 'none', stroke: ST, 'stroke-width': 3 }, prod);
+  tx(prod, 290, 705, 'Producto', { 'text-anchor': 'middle', fill: INK, 'font-size': 28, style: SANS });
+  const mkTag = (fill, stroke, lab, labc) => {
+    const o = el('g', { transform: 'translate(330,520) rotate(-10)' }, svg), t = el('g', {}, o);
+    el('rect', { x: -10, y: -40, width: 120, height: 80, rx: 12, fill, stroke, 'stroke-width': 3 }, t);
+    el('circle', { cx: 8, cy: 0, r: 8, fill: BOX, stroke, 'stroke-width': 2 }, t);
+    el('rect', { x: 46, y: -18, width: 38, height: 36, rx: 4, fill: INK }, t);
+    for (let k = 0; k < 4; k++) el('line', { x1: 50 + k * 9, y1: -18, x2: 50 + k * 9, y2: -26, stroke: INK, 'stroke-width': 3 }, t);
+    tx(t, 50, 72, lab, { 'text-anchor': 'middle', fill: labc, 'font-size': 22 });
+    return t;
+  };
+  const tagReal = mkTag('#f3d27c', '#b98a2e', 'chip 4-XOR', INK);
+  const tagFake = mkTag(BOX, HOT, 'FALSA', HOT);
+  // lector de mano
+  const rd = g();
+  el('rect', { x: 690, y: 420, width: 190, height: 110, rx: 22, fill: INK }, rd);
+  el('rect', { x: 715, y: 440, width: 140, height: 60, rx: 8, fill: '#3b3a36' }, rd);
+  el('rect', { x: 750, y: 515, width: 70, height: 130, rx: 16, fill: INK }, rd);
+  tx(rd, 785, 400, 'Lector', { 'text-anchor': 'middle', fill: INK, 'font-size': 28, style: SANS });
+  const waves = [0, 1, 2].map((k) => el('path', { d: `M${672 - k * 26},430 Q${640 - k * 30},475 ${672 - k * 26},520`, fill: 'none', stroke: OK, 'stroke-width': 5, 'stroke-linecap': 'round', opacity: 0 }, svg));
+  // servidor
+  const sv = g();
+  el('rect', { x: 1480, y: 400, width: 280, height: 220, rx: 10, fill: BOX, stroke: ST, 'stroke-width': 3 }, sv);
+  for (let k = 0; k < 3; k++) { el('rect', { x: 1505, y: 425 + k * 62, width: 230, height: 44, rx: 6, fill: 'none', stroke: ST, 'stroke-width': 2 }, sv); el('circle', { cx: 1710, cy: 447 + k * 62, r: 7, fill: OK }, sv); }
+  tx(sv, 1620, 380, 'Servidor', { 'text-anchor': 'middle', fill: INK, 'font-size': 28, style: SANS });
+  const wire = el('path', { d: 'M880,470 L1480,470', stroke: ST, 'stroke-width': 3, 'stroke-dasharray': '10 8', fill: 'none' }, svg);
+  // mensajes
+  const msg = (s, c) => { const t = el('g', {}, svg); el('rect', { x: -70, y: -22, width: 140, height: 44, rx: 22, fill: c }, t); tx(t, 0, 8, s, { 'text-anchor': 'middle', fill: '#fff', 'font-size': 22 }); gsap.set(t, { opacity: 0 }); return t; };
+  const pathRT = el('path', { d: 'M650,470 L470,500', fill: 'none' }, svg), pathTR = el('path', { d: 'M470,540 L650,510', fill: 'none' }, svg), pathRS = el('path', { d: 'M900,470 L1460,470', fill: 'none' }, svg);
+  const statOk = tx(svg, 1620, 670, '✔ auténtica', { 'text-anchor': 'middle', fill: OK, 'font-size': 34, 'font-weight': 700, style: SANS });
+  const statFake = tx(svg, 1620, 670, '✔ aceptada', { 'text-anchor': 'middle', fill: OK, 'font-size': 34, 'font-weight': 700, style: SANS });
+  const scan = (tl, L, reto, resp, stat) => {
+    const m1 = msg(reto, HOT), m2 = msg(resp, 'var(--cold)'), m3 = msg('comprobar', '#6b675e');
+    tl.to(waves, { opacity: 1, duration: .25, stagger: .1, yoyo: true, repeat: 1 }, L)
+      .to(m1, { opacity: 1, duration: .1 }, L + '+=.2')
+      .to(m1, { motionPath: { path: pathRT, align: pathRT, alignOrigin: [.5, .5] }, duration: .6, ease: 'power1.inOut' }, L + '+=.2')
+      .to(m1, { opacity: 0, duration: .15 })
+      .to(m2, { opacity: 1, duration: .1 })
+      .to(m2, { motionPath: { path: pathTR, align: pathTR, alignOrigin: [.5, .5] }, duration: .6, ease: 'power1.inOut' }, '<')
+      .to(m2, { opacity: 0, duration: .15 })
+      .to(m3, { opacity: 1, duration: .1 })
+      .to(m3, { motionPath: { path: pathRS, align: pathRS, alignOrigin: [.5, .5] }, duration: .8, ease: 'power1.inOut' }, '<')
+      .to(m3, { opacity: 0, duration: .15 })
+      .to(stat, { opacity: 1, scale: 1, duration: .4, ease: 'back.out(2)' });
+  };
+  // atacante: portátil + lista + entrenamiento
+  const at = g();
+  el('rect', { x: 150, y: 760, width: 200, height: 120, rx: 8, fill: BOX, stroke: HOT, 'stroke-width': 4 }, at);
+  el('path', { d: 'M120,890 L380,890 L360,905 L140,905 Z', fill: HOT }, at);
+  tx(at, 250, 830, 'atacante', { 'text-anchor': 'middle', fill: HOT, 'font-size': 26, style: SANS });
+  const spy = el('path', { d: 'M560,560 C520,660 400,700 300,750', fill: 'none', stroke: HOT, 'stroke-width': 4, 'stroke-dasharray': '10 8' }, svg);
+  const lt = tx(svg, 420, 770, 'apunta lo que escucha:', { fill: INK, 'font-size': 24, style: SANS });
+  const rows = ['0110…1001 → 1', '1011…0010 → 0', '1100…0111 → 1'].map((s, i) => tx(svg, 420, 808 + i * 32, s, { fill: INK, 'font-size': 24 }));
+  const cnt = tx(svg, 420, 920, '0', { fill: HOT, 'font-size': 34, 'font-weight': 700 });
+  const cntl = tx(svg, 540, 920, 'pares', { fill: INK, 'font-size': 26, style: SANS });
+  const pl = tx(svg, 760, 790, 'aprende el modelo del chip', { fill: INK, 'font-size': 24, style: SANS });
+  el('rect', { x: 760, y: 810, width: 320, height: 30, rx: 6, fill: 'var(--line)' }, svg).classList.add('pbg');
+  const pbg = svg.querySelector('.pbg');
+  const pf = el('rect', { x: 760, y: 810, width: 0, height: 30, rx: 6, fill: HOT }, svg);
+  const pdone = tx(svg, 760, 880, 'modelo listo ✔', { fill: HOT, 'font-size': 28, 'font-weight': 700, style: SANS });
+  gsap.set([prod, tagReal, rd, sv, wire, statOk, statFake, tagFake, at, lt, ...rows, cnt, cntl, pl, pbg, pf, pdone], { opacity: 0 });
+  gsap.set([statOk, statFake], { scale: .6, transformOrigin: '50% 50%' });
+  gsap.set(tagFake, { y: -120 });
+  drawable(spy);
+  gsap.set(S.querySelector('.bars'), { opacity: 0, y: 20 });
+  return {
+    steps: [
+      (tl, L) => { tl.to([prod, tagReal, rd, sv, wire], { opacity: 1, duration: .5, stagger: .1 }, L); scan(tl, L + '+=.6', 'reto', 'resp.', statOk); },
+      (tl, L) => tl.to(statOk, { opacity: 0, duration: .3 }, L).to(at, { opacity: 1 }, L).to(spy, { strokeDashoffset: 0, opacity: 1, duration: .8 }, L)
+        .to(lt, { opacity: 1 }, L + '+=.4').to(rows, { opacity: 1, stagger: .25 }, L + '+=.6').to([cnt, cntl], { opacity: 1 }, L + '+=.6')
+        && count(tl, cnt, 1024, { dur: 1.6, pos: L + '+=.7' }),
+      (tl, L) => tl.to([pl, pbg, pf], { opacity: 1 }, L).to(pf, { attr: { width: 320 }, duration: 1.6, ease: 'power1.inOut' }, L + '+=.2').to(pdone, { opacity: 1 }),
+      (tl, L) => { tl.to(tagReal, { opacity: 0, y: -80, duration: .5 }, L).to(tagFake, { opacity: 1, y: 0, duration: .6, ease: 'back.out(1.6)' }, L + '+=.4'); scan(tl, L + '+=.9', 'reto nuevo', 'resp.', statFake); tl.to(S.querySelector('.bars'), { opacity: 1, y: 0, duration: .5 }); },
+    ],
+  };
+};
