@@ -1154,3 +1154,59 @@ B.aguante = (S, svg) => {
     ],
   };
 };
+
+// ---------- 30 · ¿Alguien las usa hoy? ----------
+B.usan = (S, svg) => {
+  const INK = 'var(--ink)', HOT = 'var(--hot)', OK = 'var(--ok)', BOX = 'var(--box)';
+  const g = () => el('g', {}, svg);
+  const T = (p, x, y, s, o = {}) => tx(p, x, y, s, { fill: INK, 'font-size': 28, style: SANS, ...o });
+  // 0 · muchos chips
+  const many = g(), minis = [];
+  for (let r = 0; r < 4; r++) for (let c = 0; c < 6; c++) minis.push(el('rect', { x: 96 + c * 84, y: 330 + r * 84, width: 64, height: 64, rx: 8, fill: INK }, many));
+  const num = g(); T(num, 640, 450, '+1.500 M', { fill: OK, 'font-size': 120, 'font-weight': 800 });
+  T(num, 640, 510, 'dispositivos con SRAM PUF', { 'font-size': 34, 'font-weight': 700 });
+  T(num, 640, 555, 'según Synopsys, que la vende [19]', { fill: 'var(--muted)', 'font-size': 24 });
+  // 1 · ¿y la Arbiter?
+  const arb = g(); T(arb, 1380, 330, '¿Y la Arbiter?', { 'font-size': 30, 'font-weight': 700 });
+  const o = el('g', { transform: 'translate(1440,450) rotate(-10) scale(1.4)' }, arb);
+  el('rect', { x: -10, y: -40, width: 120, height: 80, rx: 12, fill: '#f3d27c', stroke: '#b98a2e', 'stroke-width': 3 }, o);
+  el('circle', { cx: 8, cy: 0, r: 8, fill: BOX, stroke: '#b98a2e', 'stroke-width': 2 }, o);
+  el('rect', { x: 46, y: -18, width: 38, height: 36, rx: 4, fill: INK }, o);
+  T(arb, 1380, 600, 'etiqueta antifalsificación', { 'font-size': 26 });
+  const cl = T(arb, 1380, 645, 'clonada en 2015 [3]', { fill: HOT, 'font-size': 30, 'font-weight': 700 });
+  // 2 · por qué gana la SRAM
+  const end = g();
+  el('rect', { x: 96, y: 770, width: 110, height: 110, rx: 12, fill: INK }, end);
+  el('rect', { x: 112, y: 808, width: 78, height: 34, rx: 6, fill: BOX, stroke: OK, 'stroke-width': 3 }, end);
+  T(end, 151, 832, 'clave', { 'text-anchor': 'middle', fill: OK, 'font-size': 18, 'font-weight': 700 });
+  T(end, 250, 845, '', { 'font-size': 48, 'font-weight': 700 }).innerHTML = 'En la SRAM, el secreto se queda <tspan fill="var(--ok)">dentro del chip</tspan>';
+  gsap.set([num, arb, end], { opacity: 0 }); gsap.set(minis, { opacity: 0, scale: .6, transformOrigin: '50% 50%' });
+  return {
+    steps: [
+      (tl, L) => tl.to(minis, { opacity: 1, scale: 1, duration: .25, stagger: .03 }, L).to(num, { opacity: 1, duration: .4 }, L + '+=.5'),
+      (tl, L) => tl.to(arb, { opacity: 1, duration: .4 }, L).from(cl, { scale: 1.4, opacity: 0, duration: .3, transformOrigin: '0% 50%' }, L + '+=.5'),
+      (tl, L) => tl.to(end, { opacity: 1, duration: .4 }, L),
+    ],
+  };
+};
+
+// ---------- 31 · Recapitulemos: la historia en una línea ----------
+B.recap = (S, svg) => {
+  const INK = 'var(--ink)', HOT = 'var(--hot)', OK = 'var(--ok)';
+  const T = (p, x, y, s, o = {}) => tx(p, x, y, s, { fill: INK, 'font-size': 26, style: SANS, 'text-anchor': 'middle', ...o });
+  const line = el('path', { d: 'M150,420 L1770,420', stroke: 'var(--box-stroke)', 'stroke-width': 4, fill: 'none' }, svg);
+  const H = [['2004', 'el inventor', 'crea la Arbiter', OK], ['2013', 'el rompedor', 'la aprende', HOT, 'desde fuera'], ['2013', 'los cirujanos', 'clonan una SRAM', HOT, 'abriendo el chip'],
+    ['2014', 'el inventor', 'esconde', OK, 'las respuestas'], ['2015', 'los insistentes', 'el parche solo', HOT, 'lo encarece'], ['2022', 'los cocineros', 'clonan una PUF', HOT, 'calentándola']];
+  const stops = H.map(([y, n, d, c, d2], i) => {
+    const x = 210 + i * 300, s = el('g', {}, svg);
+    el('circle', { cx: x, cy: 420, r: 16, fill: c }, s);
+    T(s, x, 380, y, { 'font-size': 24, fill: 'var(--muted)', style: '' });
+    T(s, x, 475, n, { 'font-size': 30, 'font-weight': 700, fill: c });
+    T(s, x, 515, d); if (d2) T(s, x, 548, d2);
+    return s;
+  });
+  const leg = tx(svg, 150, 330, '', { 'font-size': 24, style: SANS, fill: 'var(--muted)' });
+  leg.innerHTML = '<tspan fill="var(--ok)">●</tspan> defensa<tspan dx="28" fill="var(--hot)">●</tspan> ataque';
+  drawable(line); gsap.set(stops, { opacity: 0, y: 20 }); gsap.set(leg, { opacity: 0 });
+  return { steps: [(tl, L) => tl.to(line, { strokeDashoffset: 0, opacity: 1, duration: .8 }, L).to(stops, { opacity: 1, y: 0, duration: .35, stagger: .25 }, L + '+=.3').to(leg, { opacity: 1 }, L + '+=1.8')] };
+};
