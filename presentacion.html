@@ -273,6 +273,9 @@ html.pdf .slide { position: relative; visibility: visible; opacity: 1 !important
 .act { font-size: 22px; letter-spacing: .08em; color: var(--ok); }
 .check { font: 600 40px/1.1 var(--sans); }
 .check > span { display: inline-block; width: 56px; }
+.check.q { font-size: 60px; font-weight: 700; white-space: nowrap; }
+.check.q .box { width: 44px; height: 44px; border: 5px solid var(--hot); border-radius: 8px; margin-right: 22px; vertical-align: -4px; }
+.check.q .hl { color: var(--hot); font-weight: 700; }
 .check small { display: block; margin: 6px 0 0 56px; font: 400 22px var(--mono); color: var(--muted); }
 .stamp { width: 440px; height: 440px; border-radius: 50%; border: 12px double var(--ok); display: grid; place-content: center; text-align: center; transform: rotate(-10deg); font: 700 48px/1.1 var(--sans); color: var(--ok); text-transform: uppercase; letter-spacing: .02em; background: var(--box); }
 .stamp span { font-size: 96px; line-height: 1; margin-bottom: 8px; }
@@ -583,14 +586,15 @@ html.pdf .slide { position: relative; visibility: visible; opacity: 1 !important
 
 <!-- 23 · Apertura de Ángel: repaso + meme -->
 <section class="slide" data-sec="04" data-build="plain">
-  <h2 class="t">¿Y en la <em>vida real</em>?</h2>
-  <div class="check" style="left:96px;top:290px" data-step="0"><span class="ok">✔</span> Qué es una PUF</div>
-  <div class="check" style="left:96px;top:390px" data-step="0"><span class="ok">✔</span> Cómo se ataca</div>
-  <div class="check" style="left:96px;top:490px" data-step="0"><span class="ok">✔</span> Las variantes</div>
-  <div class="check" style="left:96px;top:590px" data-step="0"><span class="ok">✔</span> Nuestra demo</div>
+  <h2 class="t">Lo que hemos visto <em>hasta ahora</em></h2>
+  <div class="check" style="left:96px;top:270px" data-step="0"><span class="ok">✔</span> Qué es una PUF</div>
+  <div class="check" style="left:96px;top:360px" data-step="0"><span class="ok">✔</span> Cómo se ataca</div>
+  <div class="check" style="left:96px;top:450px" data-step="0"><span class="ok">✔</span> Las variantes</div>
+  <div class="check" style="left:96px;top:540px" data-step="0"><span class="ok">✔</span> Nuestra demo</div>
   <img class="ico" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAzNiAzNiI+PHBhdGggZmlsbD0iI0NDRDZERCIgZD0iTTM0IDI5LjA5NmMtLjQxNy0uOTYzLS44OTYtMi4wMDgtMi0yLjAwOGgtMWMxLjEwNCAwIDItLjg5OSAyLTIuMDA4VjguMDA4QzMzIDYuODk5IDMyLjEwNCA2IDMxIDZINWMtMS4xMDQgMC0yIC44OTktMiAyLjAwOFYyNS4wOGMwIDEuMTA5Ljg5NiAyLjAwOCAyIDIuMDA4SDRjLTEuMTA0IDAtMS42NjcgMS4wMDQtMiAyLjAwOGwtMiA0Ljg5NUMwIDM1LjEwMS44OTYgMzYgMiAzNmgzMmMxLjEwNCAwIDItLjg5OSAyLTIuMDA4bC0yLTQuODk2eiIvPjxwYXRoIGZpbGw9IiM5QUFBQjQiIGQ9Ik0uMDA4IDM0LjA3NWwuMDA2LjA1Ny4xNy42OTJDLjUgMzUuNTE2IDEuMTkyIDM2IDIgMzZoMzJjMS4wNzYgMCAxLjk0Ny0uODU1IDEuOTkyLTEuOTI1SC4wMDh6Ii8+PHBhdGggZmlsbD0iIzVEQURFQyIgZD0iTTMxIDI0LjA3NWMwIC41NTUtLjQ0NyAxLjAwNC0xIDEuMDA0SDZjLS41NTIgMC0xLS40NDktMS0xLjAwNFY5LjAxM2MwLS41NTUuNDQ4LTEuMDA0IDEtMS4wMDRoMjRjLjU1MyAwIDEgLjQ1IDEgMS4wMDR2MTUuMDYyeiIvPjxwYXRoIGZpbGw9IiNBRUJCQzEiIGQ9Ik0zMi45MDYgMzEuMDQybC0uNzYtMi4xNzVjLS4yMzktLjQ2LS42MzUtLjgzNy0xLjE4OC0uODM3SDUuMTFjLS41NTIgMC0uOTA2LjQwOC0xLjE1NiAxLjAzNmwtLjY4OCAxLjk3N2MtLjIxOS41OTYuNDQ4IDEuMDA0IDEgMS4wMDRoNy41NzhzLjkzNy0uMDQ3IDEuMTAzLS42MDhjLjE5Mi0uNjQ4LjQxNS0xLjYyNC40NjMtMS43OTYuMDc0LS4yNjQuMzg4LS41MzEuODU2LS41MzFoOC41NzhjLjUgMCAuNzQ2LjI1My44MTEuNTY2LjA0Mi4yMDQuMzEyIDEuMTQxLjQzOCAxLjc4Mi4xMTEuNTcxIDEuMjIxLjU4NiAxLjIyMS41ODZoNi41OTRjLjU1MSAwIDEuMjE3LS40NzEuOTk4LTEuMDA0eiIvPjxwYXRoIGZpbGw9IiM5QUFBQjQiIGQ9Ik0yMi4zNzUgMzMuMTEzaC03Ljc4MWMtLjM3NSAwLS41MzgtLjM0My0uNDg0LS42NzUuMDU0LS4zMzEuMzU5LTEuNzkzLjM4My0xLjk2My4wMjMtLjE3MS4yNzQtLjM3NS41MjQtLjM3NWg3LjAxNWMuMjk3IDAgLjQ5LjE2My41NS40ODkuMDU5LjMyNy4zMDIgMS42NDEuMzIxIDEuOTQxLjAxOS4zMDEtLjE2OS41ODMtLjUyOC41ODN6Ii8+PC9zdmc+" alt="" style="left:1080px;top:230px;width:420px" data-step="0">
   <div class="stamp" style="left:1340px;top:400px;width:380px;height:380px;font-size:40px" data-step="1"><span>✔</span>Funciona<br>en mi<br>ordenador</div>
-  <div class="chips" style="left:96px;top:820px;width:1728px" data-step="2"><span class="chip star" style="font-size:26px">1 · ¿Chips reales?</span><span class="chip star" style="font-size:26px">2 · ¿Y el ruido?</span><span class="chip star" style="font-size:26px">3 · ¿Alguna aguanta?</span><span class="chip star" style="font-size:26px">4 · ¿Se usan hoy?</span></div>
+  <div class="check q" style="left:96px;top:650px" data-step="2"><span class="box"></span> ¿Y en la <b class="hl">vida real</b>?</div>
+  <div class="chips" style="left:96px;top:840px;width:1728px" data-step="2"><span class="chip star" style="font-size:26px">1 · ¿Chips reales?</span><span class="chip star" style="font-size:26px">2 · ¿Y el ruido?</span><span class="chip star" style="font-size:26px">3 · ¿Alguna aguanta?</span><span class="chip star" style="font-size:26px">4 · ¿Se usan hoy?</span></div>
 </section>
 
 <!-- 24 · Acto 1: el inventor y el rompedor -->
