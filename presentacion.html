@@ -1885,13 +1885,14 @@ B.recap = (S, svg) => {
   const T = (p, x, y, s, o = {}) => tx(p, x, y, s, { fill: INK, 'font-size': 26, style: SANS, 'text-anchor': 'middle', ...o });
   const Y = 360, line = el('path', { d: `M150,${Y} L1770,${Y}`, stroke: 'var(--box-stroke)', 'stroke-width': 4, fill: 'none' }, svg);
   const H = [['2004', 'el inventor', 'crea la Arbiter', OK], ['2013', 'el rompedor', 'la aprende', HOT, 'desde fuera'], ['2013', 'los cirujanos', 'clonan una SRAM', HOT, 'abriendo el chip'],
-    ['2014', 'el inventor', 'esconde', OK, 'las respuestas'], ['2015', 'los insistentes', 'el parche solo', HOT, 'lo encarece']];
+    ['2014', 'el inventor', 'esconde', OK, 'las respuestas'], ['2015', 'los insistentes', 'el parche solo', HOT, 'lo encarece'],
+    ['2022', 'redes neuronales', 'aprenden variantes', HOT, 'de la Arbiter [4]'], ['2025', 'la MPUF cae', 'otra variante,', HOT, 'aprendida [8]']];
   const stops = H.map(([y, n, d, c, d2], i) => {
-    const x = 210 + i * 375, s = el('g', {}, svg);
+    const x = 200 + i * 253, s = el('g', {}, svg);
     el('circle', { cx: x, cy: Y, r: 16, fill: c }, s);
     T(s, x, Y - 40, y, { 'font-size': 24, fill: 'var(--muted)', style: '' });
-    T(s, x, Y + 55, n, { 'font-size': 30, 'font-weight': 700, fill: c });
-    T(s, x, Y + 95, d); if (d2) T(s, x, Y + 128, d2);
+    T(s, x, Y + 55, n, { 'font-size': 28, 'font-weight': 700, fill: c });
+    T(s, x, Y + 95, d, { 'font-size': 24 }); if (d2) T(s, x, Y + 126, d2, { 'font-size': 24 });
     return s;
   });
   const leg = tx(svg, 150, 275, '', { 'font-size': 24, style: SANS, fill: 'var(--muted)' });
