@@ -705,7 +705,7 @@ B.silicon = (S, svg) => {
     return (tl, L) => tl.to(g, { opacity: 1 }, L).to(bars, { scaleY: 1, duration: .9, stagger: .15 }, '<').to(labs, { opacity: 1, stagger: .15 }, '<.5').to(nt, { opacity: 1 });
   };
   const arb = group(340, 'Arbiter · 64 etapas', [2555, 6500, 6500], 'Arbiter: ×2,5 CRP en silicio', 'var(--hot)');
-  const xor5 = group(900, '5-XOR · 64 etapas', [80000, 78000, 78000], 'casi igual que en simulación', 'var(--ok)');
+  const xor5 = group(900, '5-XOR · 64 etapas', [80000, 78000, 78000], 'también cae en silicio', 'var(--ok)');
   // 6-XOR: cae en simulación con 200.000 CRP [1, Tabla II]; en silicio no se llegó a modelar
   const g6 = el('g', {}, svg), x6 = 1400, h6 = BASE - Y(200000);
   el('rect', { x: x6, y: BASE - h6, width: 120, height: h6, rx: 6, fill: cols[0], opacity: .55 }, g6);
