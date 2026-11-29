@@ -628,7 +628,7 @@ html.pdf .slide { position: relative; visibility: visible; opacity: 1 !important
 <section class="slide" data-sec="04" data-build="noise">
   <h2 class="t">El chip tiene ruido: <em>¿eso no lo protege?</em></h2>
   <svg class="full" viewBox="0 0 1920 1080"></svg>
-  <div class="card hl" style="left:1250px;top:580px;width:574px" data-step="2"><div class="k">4-XOR · 1 DE CADA 10 FALSAS</div><h3 style="font-size:48px;margin:0">Sigue funcionando</h3></div>
+  <div class="card hl" style="left:1250px;top:580px;width:574px" data-step="2"><div class="k">CON 1 DE CADA 10 FALSAS</div><h3 style="font-size:48px;margin:0">El ataque sigue funcionando</h3></div>
   <div class="src">[1, Tabla VI] · demo del grupo</div>
 </section>
 
@@ -1491,7 +1491,8 @@ B.noise = (S, svg) => {
     tx(ax, 180, Y(a) + 8, `${a} %`, { 'text-anchor': 'end' });
   });
   [0, 2, 5, 10, 20].forEach((p) => tx(ax, X(p), 836, `${p} %`, { 'text-anchor': 'middle' }));
-  tx(ax, 650, 880, 'respuestas de entrenamiento invertidas al azar', { 'text-anchor': 'middle', 'font-size': 20 });
+  tx(ax, 650, 880, 'respuestas falsas con las que se entrena (ruido) →', { 'text-anchor': 'middle', 'font-size': 22 });
+  tx(ax, 96, 250, 'acierto del ataque ↑', { 'font-size': 22 });
   const series = (pts, color, lab, ly, w, dec, op) => {
     const p = drawable(el('path', { d: 'M' + pts.map(([x, a]) => `${X(x)},${Y(a)}`).join(' L'), fill: 'none', stroke: color, 'stroke-width': w, 'stroke-linejoin': 'round' }, svg));
     const ds = pts.map(([x, a]) => el('circle', { cx: X(x), cy: Y(a), r: w + 3, fill: color }, svg));
@@ -1503,8 +1504,8 @@ B.noise = (S, svg) => {
     gsap.set(ds, { opacity: 0, scale: 0, transformOrigin: '50% 50%' }); gsap.set([lg, end], { opacity: 0 });
     return (tl, L) => tl.to(lg, { opacity: 1 }, L).to(p, { strokeDashoffset: 0, opacity: op, duration: 1.2 }, '<').to(ds, { opacity: op, scale: 1, stagger: .15, duration: .3 }, '<.1').to(end, { opacity: 1 });
   };
-  const paper = series([[0, 99.78], [2, 97.34], [5, 95.69], [10, 93.75]], 'var(--hot)', 'simulación del artículo · 4-XOR', 300, 7, 2, 1);
-  const demo = series([[0, 99.56], [2, 99.18], [5, 98.92], [10, 98.27], [20, 96.96]], 'var(--vio)', 'nuestra demo (lo que votasteis) · otro diseño: Arbiter', 336, 3, 1, .6);
+  const paper = series([[0, 99.78], [2, 97.34], [5, 95.69], [10, 93.75]], 'var(--hot)', 'el artículo · 4-XOR', 300, 7, 2, 1);
+  const demo = series([[0, 99.56], [2, 99.18], [5, 98.92], [10, 98.27], [20, 96.96]], 'var(--vio)', 'nuestra demo, la de la votación · Arbiter', 336, 3, 1, .6);
   const start = tx(svg, X(0) + 22, Y(99.78) + 6, '99,78 %', { fill: 'var(--hot)', 'font-size': 30, 'font-weight': 600 });
   const note = tx(svg, X(20) - 20, Y(96.96) + 44, '', { 'text-anchor': 'end', fill: 'var(--vio)', 'font-size': 20 });
   gsap.set([ax, start, note], { opacity: 0 });
