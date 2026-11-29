@@ -743,7 +743,7 @@ B.noise = (S, svg) => {
   };
   const paper = series([[0, 99.78], [2, 97.34], [5, 95.69], [10, 93.75]], 'var(--hot)', 'simulación del artículo · 4-XOR', 300, 7, 2, 1);
   const demo = series([[0, 99.56], [2, 99.18], [5, 98.92], [10, 98.27], [20, 96.96]], 'var(--vio)', 'nuestra demo (lo que votasteis) · otro diseño: Arbiter', 336, 3, 1, .6);
-  const start = tx(svg, X(0) + 22, Y(99.78) + 22, '99,78 %', { fill: 'var(--hot)', 'font-size': 30, 'font-weight': 600 });
+  const start = tx(svg, X(0) + 22, Y(99.78) + 6, '99,78 %', { fill: 'var(--hot)', 'font-size': 30, 'font-weight': 600 });
   const note = tx(svg, X(20) - 20, Y(96.96) + 44, '', { 'text-anchor': 'end', fill: 'var(--vio)', 'font-size': 20 });
   gsap.set([ax, start, note], { opacity: 0 });
   return { steps: [(tl, L) => { tl.to([ax, start], { opacity: 1 }, L); paper(tl, L); }, (tl, L) => { demo(tl, L); tl.to(note, { opacity: 1 }); }] };
