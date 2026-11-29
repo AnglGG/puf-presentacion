@@ -999,3 +999,82 @@ B.scan = (S, svg) => {
     ],
   };
 };
+
+// ---------- 28 · el inventor esconde respuestas / Becker usa el ruido (escena) ----------
+B.defense = (S, svg) => {
+  const INK = 'var(--ink)', HOT = 'var(--hot)', OK = 'var(--ok)', BOX = 'var(--box)', ST = 'var(--box-stroke)', COLD = 'var(--cold)';
+  const g = () => el('g', {}, svg);
+  const head = (s) => tx(svg, 96, 330, s, { fill: INK, 'font-size': 30, 'font-weight': 700, style: SANS });
+  const h1 = head('2014 · El inventor (Yu, con Devadas) [15]: esconder las respuestas');
+  const h2 = head('2015 · Becker [3]: usa el ruido a su favor');
+  // escena (mismo dibujo que la 29)
+  const prod = g();
+  el('path', { d: 'M150,470 L270,430 L430,460 L430,660 L310,700 L150,670 Z', fill: BOX, stroke: ST, 'stroke-width': 3 }, prod);
+  el('path', { d: 'M150,470 L310,500 L430,460 M310,500 L310,700', fill: 'none', stroke: ST, 'stroke-width': 3 }, prod);
+  const o = el('g', { transform: 'translate(330,560) rotate(-10)' }, svg), tag = el('g', {}, o);
+  el('rect', { x: -10, y: -40, width: 120, height: 80, rx: 12, fill: '#f3d27c', stroke: '#b98a2e', 'stroke-width': 3 }, tag);
+  el('circle', { cx: 8, cy: 0, r: 8, fill: BOX, stroke: '#b98a2e', 'stroke-width': 2 }, tag);
+  el('rect', { x: 46, y: -18, width: 38, height: 36, rx: 4, fill: INK }, tag);
+  tx(tag, 50, 72, 'chip 4-XOR', { 'text-anchor': 'middle', fill: INK, 'font-size': 22 });
+  const rd = g();
+  el('rect', { x: 690, y: 460, width: 190, height: 110, rx: 22, fill: INK }, rd);
+  el('rect', { x: 715, y: 480, width: 140, height: 60, rx: 8, fill: '#3b3a36' }, rd);
+  el('rect', { x: 750, y: 555, width: 70, height: 130, rx: 16, fill: INK }, rd);
+  tx(rd, 785, 725, 'Lector', { 'text-anchor': 'middle', fill: INK, 'font-size': 28, style: SANS });
+  const sv = g();
+  el('rect', { x: 1480, y: 440, width: 280, height: 180, rx: 10, fill: BOX, stroke: ST, 'stroke-width': 3 }, sv);
+  tx(sv, 1620, 420, 'Servidor', { 'text-anchor': 'middle', fill: INK, 'font-size': 28, style: SANS });
+  tx(sv, 1620, 485, 'tiene el modelo del chip', { 'text-anchor': 'middle', fill: 'var(--muted)', 'font-size': 22, style: SANS });
+  const wire = el('path', { d: 'M880,510 L1480,510', stroke: ST, 'stroke-width': 3, 'stroke-dasharray': '10 8', fill: 'none' }, svg);
+  const at = g();
+  el('rect', { x: 150, y: 790, width: 200, height: 110, rx: 8, fill: BOX, stroke: HOT, 'stroke-width': 4 }, at);
+  el('path', { d: 'M120,910 L380,910 L360,925 L140,925 Z', fill: HOT }, at);
+  tx(at, 250, 855, 'atacante', { 'text-anchor': 'middle', fill: HOT, 'font-size': 26, style: SANS });
+  const spy = el('path', { d: 'M560,600 C520,700 400,740 300,780', fill: 'none', stroke: HOT, 'stroke-width': 4, 'stroke-dasharray': '10 8' }, svg);
+  // piezas
+  const bx = (p, x, y, s, fill = 'var(--line)', fg = INK, w = 46) => { const b = el('g', {}, p); el('rect', { x, y, width: w, height: 46, rx: 8, fill }, b); tx(b, x + w / 2, y + 32, s, { 'text-anchor': 'middle', fill: fg, 'font-size': 26, 'font-weight': 700 }); return b; };
+  const pill = (s, c) => { const t = el('g', {}, svg); el('rect', { x: -40, y: -22, width: 80, height: 44, rx: 22, fill: c }, t); tx(t, 0, 8, s, { 'text-anchor': 'middle', fill: '#fff', 'font-size': 22 }); gsap.set(t, { opacity: 0 }); return t; };
+  const pRT = el('path', { d: 'M650,510 L470,540', fill: 'none' }, svg), pTR = el('path', { d: 'M470,580 L650,550', fill: 'none' }, svg), pRS = el('path', { d: 'M900,510 L1460,510', fill: 'none' }, svg);
+  const fly = (tl, node, path, pos, d = .6) => tl.to(node, { opacity: 1, duration: .1 }, pos).to(node, { motionPath: { path, align: path, alignOrigin: [.5, .5] }, duration: d, ease: 'power1.inOut' }, pos).to(node, { opacity: 0, duration: .15 });
+  // paso 0: 4 retos -> 4 respuestas -> sortea una
+  const retos = ['R1', 'R2', 'R3', 'R4'].map((s) => pill(s, HOT));
+  const calc = g(); tx(calc, 470, 400, 'calcula las 4:', { fill: INK, 'font-size': 24, style: SANS });
+  const ans = ['1', '0', '1', '1'].map((s, i) => bx(calc, 640 + i * 56, 368, s));
+  const pick = bx(svg, 640 + 2 * 56, 368, '1', INK, '#fff'); const pickl = tx(svg, 870, 400, '← sortea una', { fill: INK, 'font-size': 24, style: SANS });
+  const resp = pill('1', COLD), resp2 = pill('1', COLD);
+  const srvA = g(); tx(srvA, 1500, 560, 'sabe las 4:', { fill: INK, 'font-size': 22, style: SANS });
+  ['1', '0', '1', '1'].forEach((s, i) => bx(srvA, 1620 + i * 34, 534, s, 'var(--line)', INK, 30));
+  const ok = tx(svg, 1620, 670, '✔ cuadra', { 'text-anchor': 'middle', fill: OK, 'font-size': 34, 'font-weight': 700, style: SANS });
+  const spyL = g(); tx(spyL, 420, 800, 'oye un 1… ¿de qué reto?', { fill: INK, 'font-size': 24, style: SANS });
+  ['R1 → 1', 'R2 → 1 ✗', 'R3 → 1', 'R4 → 1'].forEach((s, i) => tx(spyL, 420 + (i % 2) * 190, 845 + Math.floor(i / 2) * 36, s, { fill: s.includes('✗') ? HOT : INK, 'font-size': 26 }));
+  const spyX = tx(svg, 420, 940, 'apunta errores → aprende mal', { fill: HOT, 'font-size': 28, 'font-weight': 700, style: SANS });
+  // paso 1: Becker con la etiqueta en la mano, mismo reto x5
+  const five = g(); tx(five, 650, 800, 'mismo reto, 5 veces:', { fill: INK, 'font-size': 26, style: SANS });
+  const fb = ['1', '0', '1', '0', '1'].map((s, i) => bx(five, 650 + i * 58, 820, s, s === '0' ? HOT : 'var(--line)', s === '0' ? '#fff' : INK));
+  const dud = tx(svg, 650, 920, 'duda → le da pistas del chip', { fill: HOT, 'font-size': 28, 'font-weight': 700, style: SANS });
+  const res = tx(svg, 1060, 860, 'Resultado: más XOR ya no lo protege', { fill: INK, 'font-size': 34, 'font-weight': 700, style: SANS });
+  const dimmed = [rd, sv, wire];
+  const all0 = [h1, prod, o, rd, sv, wire, at, calc, pick, pickl, srvA, ok, spyL, spyX, h2, five, dud, res];
+  gsap.set(all0, { opacity: 0 }); gsap.set(fb, { opacity: 0 }); gsap.set(ans, { opacity: 0 });
+  drawable(spy);
+  return {
+    steps: [
+      (tl, L) => {
+        tl.to([h1, prod, o, rd, sv, wire, at], { opacity: 1, duration: .4, stagger: .06 }, L).to(spy, { strokeDashoffset: 0, opacity: 1, duration: .6 }, L + '+=.3');
+        retos.forEach((r, i) => fly(tl, r, pRT, L + '+=' + (.8 + i * .25), .5));
+        tl.to(calc, { opacity: 1, duration: .2 }, L + '+=1.6').to(ans, { opacity: 1, stagger: .12, duration: .2 }, L + '+=1.6')
+          .to([pick, pickl], { opacity: 1, duration: .3 }, L + '+=2.4');
+        fly(tl, resp, pTR, L + '+=2.8', .5); fly(tl, resp2, pRS, L + '+=3.4', .7);
+        tl.to(srvA, { opacity: 1, duration: .3 }, L + '+=4.1').to(ok, { opacity: 1, duration: .3 }, L + '+=4.4')
+          .to(spyL, { opacity: 1, duration: .3 }, L + '+=3.0').to(spyX, { opacity: 1, duration: .3 }, L + '+=4.6');
+      },
+      (tl, L) => {
+        tl.to([h1, calc, pick, pickl, srvA, ok, spyL, spyX, prod, spy], { opacity: 0, duration: .3 }, L).to(dimmed, { opacity: .25, duration: .3 }, L)
+          .to(h2, { opacity: 1, duration: .3 }, L + '+=.2')
+          .to(tag, { x: 100, y: 230, duration: .8, ease: 'power2.inOut' }, L + '+=.2')
+          .to(five, { opacity: 1, duration: .2 }, L + '+=1.0').to(fb, { opacity: 1, stagger: .3, duration: .2 }, L + '+=1.1')
+          .to(dud, { opacity: 1, duration: .3 }, L + '+=2.7').to(res, { opacity: 1, duration: .4 }, L + '+=3.2');
+      },
+    ],
+  };
+};
