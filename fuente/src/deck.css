@@ -110,6 +110,7 @@ svg.full text { font-family: var(--mono); }
 .footer > span:first-child, .footer > span:last-child { min-width: 330px; } .footer > span:last-child { text-align: right; }
 
 /* pdf / print */
+.pdf-only { display: none; } html.pdf .pdf-only { display: block; }
 html.pdf, html.pdf body { height: auto; overflow: visible; }
 html.pdf .deck-viewport { position: static; overflow: visible; }
 html.pdf .deck-stage { position: static; transform: none !important; height: auto; overflow: visible; background: none; }
