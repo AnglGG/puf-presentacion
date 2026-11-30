@@ -257,6 +257,7 @@ svg.full text { font-family: var(--mono); }
 .footer > span:first-child, .footer > span:last-child { min-width: 330px; } .footer > span:last-child { text-align: right; }
 
 /* pdf / print */
+.pdf-only { display: none; } html.pdf .pdf-only { display: block; }
 html.pdf, html.pdf body { height: auto; overflow: visible; }
 html.pdf .deck-viewport { position: static; overflow: visible; }
 html.pdf .deck-stage { position: static; transform: none !important; height: auto; overflow: visible; background: none; }
@@ -336,6 +337,7 @@ html.pdf .slide { position: relative; visibility: visible; opacity: 1 !important
   <h1 class="t" style="top:300px;width:1100px;font-size:104px" data-step="0">¿Se puede <em>clonar</em> un chip sin abrirlo?</h1>
   <p class="lead" style="top:580px;width:1000px" data-step="0">PUF Modeling Attacks on Simulated and Silicon Data<br><span class="mono" style="font-size:24px">Rührmair et al. · IEEE TIFS · 2013</span></p>
   <p class="mono" style="left:96px;top:780px;margin:0;font-size:28px" data-step="0">Javi · Alejandro · Jaime · Ángel</p>
+  <p class="pdf-only mono" style="left:96px;top:880px;margin:0;font-size:24px;color:var(--muted)">Versión interactiva, con animaciones y la demo en directo: <a href="https://anglgg.github.io/puf-presentacion/" style="color:var(--ok);text-decoration:underline">anglgg.github.io/puf-presentacion</a></p>
 </section>
 
 <!-- 2 · Juego -->
